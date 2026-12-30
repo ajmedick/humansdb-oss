@@ -65,6 +65,17 @@ async function loadPublic(){
  $('#slug').textContent='/'+user
  $('#message').hidden=true
  if(limited)maskProfile(d.updated_at,d.time_zone)
+ else if(d.github){
+  fetch('/api/github-verification?'+new URLSearchParams({handle:user}),{cache:'no-store',referrerPolicy:'no-referrer'})
+   .then(r=>r.ok?r.json():null).then(proof=>{
+    if(!proof?.verified)return
+    const host=sheet.querySelector('.activity')
+    if(!host)return
+    const note=el('small');note.className='caption';note.textContent='✓ GitHub account control verified '+new Date(proof.verified_at).toLocaleDateString()
+    note.title='Control of the linked account was confirmed at the stated time; skills and authorship are not verified.'
+    host.before(note)
+   }).catch(()=>{})
+ }
  $('#sheet').hidden=$('footer button').hidden=$('#json').hidden=false
  $('#json').href=URL.createObjectURL(new Blob([download],{type:'application/json'}))
  if (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')$('#json').href='/'+user+'.json'

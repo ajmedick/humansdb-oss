@@ -131,10 +131,54 @@ async function firstCopy(){
  const {error}=await dbClient.from('cv_drafts').insert({document})
  if(error&&error.code!=='23505')throw error
 }
+async function githubVerification(action='status',github_login=null){
+ if(busy)return
+ busy=true
+ screen('githubVerification','Verify GitHub account','Checking verification status…')
+ try{
+  const {data,error}=await dbClient.rpc('github_verification_action',{action,github_login})
+  if(error||!data)throw Error()
+  if(!modal.open||step!=='githubVerification')return
+  screen('githubVerification','Verify GitHub account','Optional. No GitHub sign-in, tokens or repository permissions are requested.')
+  const messages={verified:'Account control confirmed. You can now remove the code from your GitHub bio.',revoked:'Verification removed.',invalid_login:'Enter a GitHub username.',retry_later:'Please wait a moment before trying again.',expired:'This code expired. Create a new code.',github_unavailable:'GitHub is unavailable or the account is not a public individual account. Try again later.',code_not_found:'The code was not found in your public GitHub bio. Save the bio and try again.',already_linked:'This GitHub account is already verified on another humansDB account. Remove the old verification first.'}
+  if(messages[data.status])notice.textContent=messages[data.status]
+  // Recover active challenge after an unsuccessful check; the backend never trusts browser-supplied codes.
+  let state=data
+  if(!['ready','challenge','verified','revoked'].includes(data.status)){
+   const status=await dbClient.rpc('github_verification_action',{action:'status'})
+   if(!status.error&&status.data)state=status.data
+  }
+  if(!modal.open||step!=='githubVerification')return
+  if(state.verified_login){
+   add('p','Account control verified for @'+state.verified_login+' on '+new Date(state.verified_at).toLocaleDateString()+'.')
+   add('small','This confirms control at the time of verification, not employment, authorship or skill. To show it publicly, use your GitHub profile URL (not a repository URL) on your published CV.')
+   item('Remove verification','',()=>{if(confirm('Remove GitHub account verification?'))githubVerification('revoke')},true)
+  }
+  if(state.challenge){
+   const challenge=state.challenge
+   add('p','Copy this one-time code into the Bio field of your GitHub public profile. Save it there, then select Check verification. Remove it after success.')
+   const code=add('div',challenge.code,'summary')
+   code.style.overflowWrap='anywhere'
+   add('small','Expires '+new Date(challenge.expires_at).toLocaleTimeString()+'.')
+   item('Copy verification code','',async()=>{try{await navigator.clipboard.writeText(challenge.code);notice.textContent='Code copied.'}catch{notice.textContent='Select the code above to copy it.'}})
+   item('Open GitHub profile settings','',()=>window.open('https://github.com/settings/profile','_blank','noopener,noreferrer'))
+   item('Check verification','',()=>githubVerification('confirm'))
+  }else{
+   const label=add('label','GitHub username'),input=el('input')
+   input.autocomplete='off';input.maxLength=39;input.placeholder='your-github-username'
+   input.value=state.verified_login||github(read().github||'').split('/')[3]||''
+   label.append(input)
+   item(state.verified_login?'Verify again or change account':'Create verification code','',()=>githubVerification('start',input.value.trim()))
+  }
+ }catch{if(modal.open&&step==='githubVerification'){screen('githubVerification','Verify GitHub account','Could not load verification. Sign in again or try later.')}}
+ finally{busy=false}
+}
+
 function menu(){
  screen('menu','Settings','Editing a draft never changes a published CV until you publish again.')
  item('Edit CV','',()=>{modal.close();show(false)})
  item('Personal URL',current||'Choose',choose)
+ item('Verify GitHub account','Optional',()=>githubVerification())
  item('Privacy',live?'Public':limited?'Private':'Unpublished',()=>current?privacy():choose())
  if(limited&&sharing)item('Stop hiring team access','',()=>screen('stopTeams','Stop team access?','Your header will stay visible. Teams may retain copies they already retrieved.','Stop sharing'))
  if(live||limited){
