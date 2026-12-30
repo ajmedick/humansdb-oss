@@ -70,3 +70,7 @@ Ask an agent to find a remote Python documentation contractor and confirm whethe
 5. Repeat after deletion. Check that no private email appeared in any public response.
 
 [Back to project](README.md)
+
+## MCP language search
+
+Use search_humans with `{"timezone":"PST","languages":["JavaScript","Python"]}`. PT, PST and PDT match Pacific zones year-round. Each requested language or skill must appear in declared skills or the linked public GitHub language chart. Repository languages are evidence of code present, not verified proficiency. Private shared CVs use declared skills only. Follow next_after even on empty pages and check for partial-result warnings.

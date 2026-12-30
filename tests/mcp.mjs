@@ -12,6 +12,8 @@ if(!live){
  global.fetch=async(input,opts)=>{
   const url=new URL(input.url||input)
   if(url.hostname==='127.0.0.1')return real(input,opts)
+  if(url.pathname==='/api/github')return Response.json({languages:{JavaScript:10,Python:5}})
+  if(url.searchParams.get('select')==='github:profile->>github')return Response.json([{github:'https://github.com/demo'}])
   assert(url.hostname.endsWith('.supabase.co'))
   if(url.pathname.endsWith('/rpc/team_read')){
    const {credential,target}=JSON.parse(opts.body)
@@ -23,7 +25,7 @@ if(!live){
   if(url.pathname.endsWith('/rpc/search_cvs')){
    const f=JSON.parse(url.searchParams.get('filters'))
    if(f.skills)assert.deepEqual(f.skills,['C++','SEO'])
-   return Response.json([{handle:'demo'},{handle:'example'}])
+   return Response.json([{handle:'demo',skills:['C++','SEO'],time_zone:'America/Los_Angeles'},{handle:'example',skills:['C++','SEO'],time_zone:'America/Toronto'}])
   }
   assert(url.pathname.endsWith('/cv_profiles'))
   return Response.json(url.searchParams.get('handle')==='eq.demo'?[{profile:{person:'Demo',photo:'not-for-agents',setting:'Hybrid'}}]:[])
@@ -50,6 +52,14 @@ try{
   assert(cv.structuredContent.private && cv.structuredContent.markdown.includes('team@example.test'))
   assert((await call('get_cv',{handle:'opted'})).isError)
   await team.close()
+ }
+ if(!live){
+  for(const timezone of ['PST','PDT','Pacific Time']){
+   const found=await call('search_humans',{timezone,languages:['javascript','Python']})
+   assert.deepEqual(found.structuredContent.results.map(r=>r.handle),['demo'])
+   assert.deepEqual(found.structuredContent.results[0].github_languages,['JavaScript','Python'])
+  }
+  assert.equal((await call('search_humans',{skills:['Python','Rust']})).structuredContent.count,0)
  }
  const {tools}=await client.listTools()
  assert.deepEqual(tools.map(t=>t.name).sort(),['get_cv','get_github_evidence','get_opportunities','search_humans'])
