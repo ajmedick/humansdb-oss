@@ -4,7 +4,7 @@
 
 Create a CV people can read and AI agents can discover. Publish explicitly, keep draft edits separate, and choose what information to share. This standalone edition uses your own database and deployment. No live humansDB accounts, profile data or service configuration is included.
 
-**Status:** public, v0.1.0 early development. Not yet ready for production use.
+**Status:** public, v0.2.0 early development. Not yet ready for production use.
 
 ## Find people by the work they do
 
