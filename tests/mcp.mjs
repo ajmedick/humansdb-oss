@@ -111,3 +111,16 @@ assert.equal(roleEvidence('developer',builder,[{result:'Built customer APIs'}]).
 assert.equal(roleEvidence('developer',{role:'Business Developer'}),undefined)
 assert.equal(roleEvidence('developer',builder,[],['Markdown']),undefined)
 assert.equal(roleEvidence('marketing manager',builder,[{title:'Senior Marketing Manager'}]).source,'experience_title')
+for(const [role,skill,title,result] of [
+ ['marketing','SEO','Head of Demand Generation','Grew organic traffic by 30%'],
+ ['sales','Cold calling','Account Executive','Closed 12 enterprise deals']
+]){
+ const other=role==='marketing'?'sales':'marketing'
+ const row={role:'Builder',skills:[skill]}
+ assert.equal(roleEvidence(role,row).source,'declared_skills')
+ assert.equal(roleEvidence(role,{role:'Founder'},[{title}]).source,'experience_title')
+ assert.equal(roleEvidence(role,{role:'Founder'},[{result}]).source,'experience_description')
+ assert.equal(roleEvidence(other,row,[{title,result}]),undefined)
+ assert.equal(roleEvidence(role,{role:'Salesforce Developer',skills:['CRM','Leadership']},[{result:'Supported sales and marketing teams'}]),undefined)
+ assert.equal(roleEvidence(role+' director',row),undefined)
+}

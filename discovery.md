@@ -84,3 +84,5 @@ Directory location suggestions load from the static places catalog. Select a cit
 MCP search_humans accepts location names such as Nevada and Ontario. Named regions include cities mapped inside them using the directory catalog. Use country to disambiguate, for example {"location":"Ontario","country":"CA"}. Unrecognized unqualified location text retains substring matching.
 
 MCP role searches include past titles. Developer, software engineer and programmer searches can also match declared technical skills, software work described in experience or coding languages in recently pushed non-fork, non-archived public repositories linked from public CVs. The role_match field explains the match. Repository activity cannot establish authorship or proficiency. Private shared profiles use CV evidence only.
+
+Broad MCP role searches for marketing and sales include related past titles, declared skills and relevant work descriptions. The role_match field identifies the evidence. Specific title searches such as sales director remain title-based.
