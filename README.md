@@ -4,7 +4,22 @@
 
 Create a CV people can read and AI agents can discover. Publish explicitly, keep draft edits separate, and choose what information to share. This standalone edition uses your own database and deployment. No live humansDB accounts, profile data or service configuration is included.
 
-**Status:** private staging, v0.1.0 development. Not yet ready for public release or production use.
+**Status:** public, v0.1.0 early development. Not yet ready for production use.
+
+## Build with AI. Contribute to open source.
+
+AI coding agents make it easier for anyone to help build the next generation of open-source software. Whether you are an experienced engineer or just starting out, you are welcome to contribute using Codex, Claude Code, Cursor, or whichever coding agent you prefer.
+
+Start here:
+
+1. Fork this repository, clone your fork, and work in a feature branch.
+2. Ask your coding agent to read [AGENTS.md](AGENTS.md) before writing code. It covers the architecture, development workflow, privacy rules, security boundaries and test commands.
+3. Pick a bug, improve the documentation, or build a feature. Use your own isolated development environment and fictional test profiles.
+4. Review your agent's changes, run the applicable tests, and open a focused pull request describing what changed and how you verified it.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) and [SECURITY.md](SECURITY.md) for additional guidance. AI-assisted contributions are welcome; contributors remain responsible for the code they submit.
+
+Build for humans. Build in the open.
 
 ## Setup
 
