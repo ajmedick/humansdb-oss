@@ -38,10 +38,10 @@ for(const button of fieldButtons){
 }
 showField()
 const cityButton=$('#city')
-let city=new URLSearchParams(location.search).get('city')||''
-cityButton.hidden=!city
-cityButton.textContent='City filter ×'
-cityButton.onclick=()=>{city='';cityButton.hidden=true;input.focus();search()}
+let city=new URLSearchParams(location.search).get('city')||'',place=new URLSearchParams(location.search).get('place')||''
+cityButton.hidden=!(city||place)
+cityButton.textContent='Location filter ×'
+cityButton.onclick=()=>{city='';place='';cityButton.hidden=true;input.focus();search()}
 let timer,request
 async function load(url){
  const current=request=new AbortController()
@@ -52,11 +52,11 @@ async function load(url){
   if(!response.ok)throw Error()
   const {results,next,cityLabel}=await response.json()
   if(current.signal.aborted)return
-  if(city&&cityLabel)cityButton.textContent=cityLabel+' ×'
+  if((city||place)&&cityLabel)cityButton.textContent=cityLabel+' ×'
   const start=list.childElementCount
   list.append(...results.map(cv))
   const count=list.childElementCount
-  statusLine.textContent=count?count+(next?'+':'')+' public CV'+(count===1?'':'s'):input.value.trim()?'No matches. Try fewer words.':field?'No public CVs match this filter.':city?'No public CVs in this city.':'No public CVs yet.'
+  statusLine.textContent=count?count+(next?'+':'')+' public CV'+(count===1?'':'s'):input.value.trim()?'No matches. Try fewer words.':field?'No public CVs match this filter.':(city||place)?'No public CVs in this location.':'No public CVs yet.'
   if(start&&results.length)list.children[start].focus()
   if(next){
    action.textContent='Show more'
@@ -81,6 +81,7 @@ function search(delay=0){
  const params=new URLSearchParams()
  if(field)params.set('field',field)
  if(city)params.set('city',city)
+ if(place)params.set('place',place)
  if(q)params.set('q',q)
  history.replaceState(null,'',location.pathname+(params.size?'?'+params:''))
  params.set('limit','20')

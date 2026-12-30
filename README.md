@@ -42,6 +42,10 @@ Public search: `GET /api/search`. Public CVs have HTML, Markdown and JSON endpoi
 
 Review and adapt the privacy and terms templates for your own service before making it accessible. Do not assume these templates satisfy local legal obligations.
 
+## Location privacy
+
+The CV editor offers optional city and region suggestions using a static catalog derived from [GeoNames](https://www.geonames.org/) via all-the-cities ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Filtering happens locally; there are no external geocoding requests and selecting a suggestion is never required. The world map uses approximate city, named region (currently Canada, US, Australia, UK and France) or country markers. An unrecognized location falls back to the selected country; profiles with no country are not mapped. Broad markers never infer an individual city. Clicking a marker filters the public directory to the profiles assigned to that marker.
+
 ## Development and tests
 
 ```sh

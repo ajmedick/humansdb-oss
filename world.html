@@ -7,7 +7,7 @@
 <link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>humansDB World · Live public CV map</title>
-<meta name="description" content="Explore public humansDB profiles around the world on a live globe, with city counts and a breakdown of sales, marketing and engineering skills.">
+<meta name="description" content="Explore public humansDB profiles around the world on a live globe, with location counts and a breakdown of sales, marketing and engineering skills.">
 <link rel="canonical" href="https://instance.example/world">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="humansDB">
@@ -51,7 +51,7 @@ button{background:#fff;border:1px solid #d6d6da;border-radius:6px;padding:6px 10
 button:hover,button:focus-visible{background:#ededf0}
 .pin{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;border-radius:50%;padding:0 5px;min-width:28px;height:28px;background:#be4b32;color:white;font:bold 13px Menlo,monospace;border:2px solid white;box-shadow:0 0 0 6px #dd674731,0 2px 8px #2223}
 .pin:not([hidden]){display:grid;place-items:center;text-decoration:none}
-.pin:hover,.pin:focus-visible{background:#96341e}
+.pin.broad{background:#fff;color:#9b3928;border:2px dashed #be4b32;box-shadow:0 0 0 6px #be4b3222}.pin:hover,.pin:focus-visible{background:#96341e}
 .pin span{background:#303035;position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);white-space:nowrap;max-width:155px;overflow:hidden;text-overflow:ellipsis;border-radius:5px;padding:6px 10px;font:12px Menlo,monospace}
 .tools{padding:0 22px 18px;gap:5px}
 .tools span{flex:1}
@@ -87,21 +87,21 @@ footer{flex-wrap:wrap}
 <h1>Where the humans are.</h1>
 <div class="board">
 <div class="map">
-<div id="scene"><canvas tabindex="0" aria-label="Public CV locations. Drag or use arrow keys to rotate. City counts are listed below."></canvas><div id="pins"></div></div>
+<div id="scene"><canvas tabindex="0" aria-label="Public CV locations. Drag or use arrow keys to rotate. Location counts are listed below."></canvas><div id="pins"></div></div>
 <div class="tools"><span>Drag to rotate · Select a pin for CVs</span><button id="west" aria-label="Rotate west">←</button><button id="east" aria-label="Rotate east">→</button><button id="reset">Reset</button></div>
 </div>
 <aside>
 <small>Public profiles</small><div id="total">—</div>
-<div class="legend"><span id="countries">— countries</span><span id="cities">— cities</span></div>
+<div class="legend"><span id="countries">— countries</span><span id="cities">— locations</span></div>
 <hr><small>Fields of work</small>
 <div id="fields"></div>
 <p>Share of public profiles mentioning each field in their headline or skills. A profile can match more than one field or none.</p>
 <hr><small>Locations</small><div id="places"></div><p id="coverage"></p>
 </aside></div>
 <details><summary>How this works</summary>
-<p>Counts refresh every 30 seconds while this page is open. Only public CVs count. Pins represent approximate city centers based on self-reported locations. Select a city to center it. Unmatched locations still count toward the total. Country counts use the country field.</p>
+<p>Counts refresh every 30 seconds while this page is open. Only public CVs count. Pins represent approximate city, region or country locations based only on what people choose to share. Region and country pins are outlined. Unrecognized locations fall back to the country if provided. Select a location to center it. No precise addresses or device locations are used.</p>
 <p>Fields are estimated from keywords such as “account executive”, “SEO” or “software engineer”. They describe skills and headlines, not verified occupations.</p>
-<p>City data from <a href="https://www.geonames.org/">GeoNames</a> via all-the-cities, rounded and grouped under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Map from <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
+<p>Location data from <a href="https://www.geonames.org/">GeoNames</a> via all-the-cities, rounded and grouped under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Map from <a href="https://www.naturalearthdata.com/">Natural Earth</a>.</p>
 </details>
 </main>
 <footer><a href="/">humansDB</a><a href="/humans">Humans</a><a href="/MCP">MCP</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/signin.html">Sign in</a></footer>

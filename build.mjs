@@ -1,7 +1,9 @@
 import {mkdirSync,copyFileSync,writeFileSync,readFileSync} from 'node:fs'
 import {config, browserConfig} from './lib/config.mjs'
+import {locationCatalog} from './lib/locations.mjs'
 mkdirSync('dist',{recursive:true})
-for(const name of ['favicon.svg','favicon.ico','apple-touch-icon.png','teams.js','admin.html','admin.js','privacy.html','terms.html','legal.css','support.html','humans.html','humans.js','world.html','mcp-guide.html','robots.txt','llms.txt','editor.html','editor.js','boot.js','cloud.js','client.js','publish.js','publish.css','signin.html','signin.js','auth.html','profile.html','profile-ui.js','timezone.js','github.js','cv.css'])copyFileSync(name,'dist/'+name)
+writeFileSync('dist/locations.json',JSON.stringify(locationCatalog()))
+for(const name of ['favicon.svg','favicon.ico','apple-touch-icon.png','teams.js','admin.html','admin.js','privacy.html','terms.html','legal.css','support.html','humans.html','humans.js','world.html','mcp-guide.html','robots.txt','llms.txt','editor.html','editor.js','location-autocomplete.js','boot.js','cloud.js','client.js','publish.js','publish.css','signin.html','signin.js','auth.html','profile.html','profile-ui.js','timezone.js','github.js','cv.css'])copyFileSync(name,'dist/'+name)
 copyFileSync('index.html','dist/index.html')
 writeFileSync('dist/config.js',browserConfig(config))
 for (const name of ['index.html','admin.html','privacy.html','terms.html','support.html','humans.html','world.html','mcp-guide.html','robots.txt','llms.txt']) {

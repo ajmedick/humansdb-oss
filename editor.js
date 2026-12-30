@@ -5,7 +5,7 @@ const drafts=accountMode?sessionStorage:localStorage
 const key=accountMode?'draft/account/'+ownerId:'draft/'+handle, inputs={}, labels={}
 $('#url').textContent=handle?location.host+'/'+handle:'Private draft'
 const groups=[
- ['Basics',['person','Name','Your name'],['role','Headline','Product marketer'],['location','City or region','Paris, Île-de-France'],['contact','Contact email','you@example.com']],
+ ['Basics',['person','Name','Your name'],['role','Headline','Product marketer'],['location','City or region (optional)','e.g. Ontario or Paris, Île-de-France'],['contact','Contact email','you@example.com']],
  ['Links',['github','GitHub','Username or github.com/owner/repo'],['website','Website','yourwebsite.com'],['x','X','@username or x.com/username']],
  ['About & skills',['bio','About','What do you do and who do you help?',4],['skills','Skills','Separate skills with commas',3]],
  ['Selected experience'],['Projects'],
@@ -111,7 +111,8 @@ for(const [title,...fields] of groups){
    for(const [code,name] of countries)country.add(new Option(name,code))
    country.value=saved.country??(/^las vegas,\s*nv$/i.test(saved.location||'')?'US':'')
    inputs.country=country;labels.country='Country or region'
-   group.append(countryLabel)
+   wrap.before(countryLabel)
+   attachLocationAutocomplete(input,country)
    const field=el('label'),select=el('select')
    field.append('Working time zone',select)
    select.id='time_zone'

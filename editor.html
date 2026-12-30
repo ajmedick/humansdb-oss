@@ -28,6 +28,7 @@ article p{white-space:pre-line;color:#48484d;margin-top:10px}article div.block+d
 @media print{.hint{display:none!important}body{width:100%;background:white}header,#switch,#editor,#preview>.row{display:none!important}#workspace,#workspace #preview{display:block!important;max-height:none;overflow:visible;position:static;padding:0}#columns{display:grid}.block{break-inside:avoid}}
 article,details{background:white;border:var(--line);border-radius:10px}
 .intro{font-size:15px;margin:0 0 20px}
+.location-hint{display:block;margin-top:5px;color:#636368;line-height:1.4}
 .counter{float:right;font:11px/21px Menlo,monospace;color:#69696e}
 .limit{color:#944834}
 .job{border-top:var(--line);padding:15px 0}
@@ -90,4 +91,4 @@ body:has(.show) header{border:none;padding:25px 0}
 <button class="primary">Email me a sign-in link</button></form>
 <div id="cloudActions" hidden><button class="primary" id="saveOnline">Save private copy</button> <button id="restore">Restore copy</button> <button id="signout">Sign out</button></div>
 <small>Manual sync includes your CV and photo. Signing out leaves the local draft on this device. Publishing is separate from private sync.</small></dialog>
-<script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script><script src="config.js"></script><script src="client.js"></script><script src="timezone.js"></script><script src="github.js"></script><script>const $=q=>document.querySelector(q),el=tag=>document.createElement(tag)</script><script src="profile-ui.js"></script><script src="boot.js"></script></html>
+<script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script><script src="config.js"></script><script src="client.js"></script><script src="timezone.js"></script><script src="github.js"></script><script>const $=q=>document.querySelector(q),el=tag=>document.createElement(tag)</script><script src="profile-ui.js"></script><script src="location-autocomplete.js"></script><script src="boot.js"></script></html>
