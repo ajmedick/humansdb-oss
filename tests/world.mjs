@@ -66,3 +66,16 @@ assert.deepEqual((await cityPage(ontario.id,{},10,async()=>broadRows,'',null,tru
 assert.equal((await cityPage('country-CA',{},10,async()=>broadRows,'',null,true)).matches.length,4)
 const nv=await cityPage('region-US-NV',{},10,async()=>['Las Vegas','Nevada','Las Vegas, NM',''].map(location=>({location})),'',null,true)
 assert.deepEqual(nv.matches.map(r=>r.location),['Las Vegas','Nevada'])
+const {directoryPlace,withinPlace}=await import('../lib/locations.mjs')
+for(const name of ['NV','Nevada','Nevada, US']){
+ const state=directoryPlace(name)
+ assert(withinPlace(state,'Las Vegas'))
+ assert(!withinPlace(state,'Las Vegas, NM'))
+ assert(!withinPlace(state,''))
+}
+assert(withinPlace(directoryPlace('Ontario','CA'),'Toronto'))
+assert.equal(directoryPlace('United States').id,'country-US')
+assert.equal(directoryPlace('Las Vegas, NV').id,vegas)
+assert.equal(directoryPlace('Los Angeles, CA').countryCode,'US')
+assert.equal(directoryPlace('Paris, France').countryCode,'FR')
+assert.equal(directoryPlace('Nevada, US','CA'),false)

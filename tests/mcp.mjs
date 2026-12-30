@@ -19,11 +19,16 @@ if(!live){
    const {credential,target}=JSON.parse(opts.body)
    if(credential!=='hdb_'+'a'.repeat(64))return Response.json({}, {status:403})
    if(target==='')return Response.json(true)
-   if(target===null)return Response.json([{handle:'opted',private:true}])
+   if(target===null)return Response.json([{handle:'opted',private:true,country:'US',location:'Reno'}])
    return Response.json(target==='opted'?{private:true,profile:{person:'Opted',bio:'Agent sample',contact:'team@example.test',setting:'Hybrid'}}:null)
   }
   if(url.pathname.endsWith('/rpc/search_cvs')){
    const f=JSON.parse(url.searchParams.get('filters'))
+   if(f.country==='US'){
+    assert(!f.location)
+    assert.equal(f.role,'developer')
+    return Response.json(['Las Vegas','Las Vegas, NM','Nevada',''].map((location,i)=>({handle:'test'+i,country:'US',location,role:'Developer'})))
+   }
    if(f.skills)assert.deepEqual(f.skills,['C++','SEO'])
    return Response.json([{handle:'demo',skills:['C++','SEO'],time_zone:'America/Los_Angeles'},{handle:'example',skills:['C++','SEO'],time_zone:'America/Toronto'}])
   }
@@ -51,7 +56,13 @@ try{
   const cv=await team.callTool({name:'get_cv',arguments:{handle:'opted'}})
   assert(cv.structuredContent.private && cv.structuredContent.markdown.includes('team@example.test'))
   assert((await call('get_cv',{handle:'opted'})).isError)
+  const regional=await team.callTool({name:'search_humans',arguments:{location:'Nevada'}})
+  assert.equal(regional.structuredContent.results[0].handle,'opted')
   await team.close()
+  for(const location of ['Nevada','NV','Nevada, United States']){
+   const found=await call('search_humans',{location,role:'developer'})
+   assert.deepEqual(found.structuredContent.results.map(r=>r.handle),['test0','test2'])
+  }
  }
  if(!live){
   for(const timezone of ['ET','EST','EDT','Eastern Time','America/Toronto']){

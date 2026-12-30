@@ -80,3 +80,5 @@ Worldwide time zones work with IANA names, English regional names, common abbrev
 The directory and /api/search accept timezone and comma-separated languages alongside location and field filters. All requested languages must match. Example: /humans?timezone=ET&languages=JavaScript,Python
 
 Directory location suggestions load from the static places catalog. Select a city or use a region or country with within=1 to include mapped cities inside it. Without within=1, globe pin links retain exact matching.
+
+MCP search_humans accepts location names such as Nevada and Ontario. Named regions include cities mapped inside them using the directory catalog. Use country to disambiguate, for example {"location":"Ontario","country":"CA"}. Unrecognized unqualified location text retains substring matching.
