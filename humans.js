@@ -58,7 +58,66 @@ const cityButton=$('#city')
 let city=new URLSearchParams(location.search).get('city')||'',place=new URLSearchParams(location.search).get('place')||''
 cityButton.hidden=!(city||place)
 cityButton.textContent='Location filter ×'
-cityButton.onclick=()=>{city='';place='';cityButton.hidden=true;input.focus();search()}
+let within=initial.get('within')==='1'
+const where=$('#where'),places=$('#places')
+const norm=s=>s.trim().normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+let catalog,pending
+function chooseLocation(){
+ if(!catalog)return
+ const q=norm(where.value)
+ places.replaceChildren()
+ if(!q)return
+ const exact=[],prefix=[]
+ for(const entry of catalog){
+  const [label,id,code,normalized]=entry
+  if(code?.toLowerCase()!==q&&!normalized.startsWith(q))continue
+  const name=normalized.split(',')[0]
+  if(normalized===q){applyLocation(entry);return}
+  if(name===q||code?.toLowerCase()===q)exact.push(entry)
+  else if(prefix.length<12)prefix.push(entry)
+ }
+ const matches=[...exact,...prefix].slice(0,12)
+ for(const [label] of matches){
+  const option=document.createElement('option')
+  option.value=label
+  places.append(option)
+ }
+ if(exact.length===1||(exact.length&&typeof exact[0][1]==='string'&&norm(exact[0][0].split(',')[0])===q))applyLocation(exact[0])
+ else statusLine.textContent=matches.length?'Choose a location from the suggestions.':'No location found. Try a nearby city or country.'
+}
+function applyLocation([label,id]){
+ city=typeof id==='number'?String(id):''
+ place=city?'':id
+ within=!!place
+ cityButton.hidden=true
+ search(200)
+}
+async function suggest(){
+ if(!catalog){
+  pending??=fetch('/places.json').then(r=>{if(!r.ok)throw Error();return r.json()}).then(data=>data.map(([label,id,code])=>[label,id,code,norm(label)]))
+  try{catalog=await pending}catch{pending=null;statusLine.textContent='Couldn’t load locations. Try again.';return}
+ }
+ if(where.value)chooseLocation()
+}
+where.onfocus=()=>{if(!catalog)suggest()}
+where.onkeydown=e=>{
+ if(e.key==='Enter'&&places.firstChild&&!city&&!place){
+  e.preventDefault()
+  where.value=places.firstChild.value
+  chooseLocation()
+ }
+}
+where.oninput=()=>{
+ city=place='';within=false;cityButton.hidden=true
+ if(!where.value.trim()){places.replaceChildren();search();return}
+ const params=new URLSearchParams(location.search)
+ for(const key of ['city','place','within'])params.delete(key)
+ history.replaceState(null,'',location.pathname+(params.size?'?'+params:''))
+ clearTimeout(timer);request?.abort();list.replaceChildren();action.hidden=true
+ statusLine.textContent='Looking up locations…'
+ suggest()
+}
+cityButton.onclick=()=>{where.value='';where.oninput();where.focus()}
 let timer,request
 async function load(url){
  const current=request=new AbortController()
@@ -69,7 +128,7 @@ async function load(url){
   if(!response.ok)throw Error()
   const {results,next,cityLabel,warning}=await response.json()
   if(current.signal.aborted)return
-  if((city||place)&&cityLabel)cityButton.textContent=cityLabel+' ×'
+  if(!where.value&&(city||place)&&cityLabel)cityButton.textContent=cityLabel+' ×'
   const start=list.childElementCount
   list.append(...results.map(cv))
   const count=list.childElementCount
@@ -94,6 +153,7 @@ function search(delay=0){
  request?.abort()
  list.replaceChildren()
  action.hidden=true
+ if(where.value.trim()&&!city&&!place){chooseLocation();return}
  clearButton.hidden=!input.value
  const q=input.value.trim()
  const params=new URLSearchParams()
@@ -104,6 +164,7 @@ function search(delay=0){
  if(field)params.set('field',field)
  if(city)params.set('city',city)
  if(place)params.set('place',place)
+ if(place&&within)params.set('within','1')
  if(q)params.set('q',q)
  history.replaceState(null,'',location.pathname+(params.size?'?'+params:''))
  params.set('limit','20')

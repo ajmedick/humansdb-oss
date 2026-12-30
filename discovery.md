@@ -78,3 +78,5 @@ Use search_humans with `{"timezone":"PST","languages":["JavaScript","Python"]}`.
 Worldwide time zones work with IANA names, English regional names, common abbreviations and current UTC offsets including UTC+05:45. Regional aliases match across seasons. CST and IST can cover multiple regions. Specify a country or exact IANA zone for precision.
 
 The directory and /api/search accept timezone and comma-separated languages alongside location and field filters. All requested languages must match. Example: /humans?timezone=ET&languages=JavaScript,Python
+
+Directory location suggestions load from the static places catalog. Select a city or use a region or country with within=1 to include mapped cities inside it. Without within=1, globe pin links retain exact matching.
