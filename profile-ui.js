@@ -63,6 +63,11 @@ figure{width:72px}h1{font-size:31px;letter-spacing:-1.5px}
 .title{font-size:15px}section,aside{padding:24px}
 }
 @container(max-width:620px){.grid{display:block}aside{border-left:none;border-top:var(--line)}}
+@container(max-width:540px){
+.hero{display:grid;grid-template-columns:auto minmax(0,1fr);row-gap:12px}
+.hero .contact{grid-column:2;margin:0;width:auto;text-align:left}
+.hero .contact .cta{max-width:100%;white-space:normal;overflow-wrap:anywhere}
+}
 @container(max-width:440px){.hero{padding:20px 16px;gap:12px}figure{width:60px}.title{font-size:14px}section,aside{padding:22px 17px}}
 @media print{.hint{display:none}.work{break-inside:avoid}article{overflow:visible}}
 </style>
