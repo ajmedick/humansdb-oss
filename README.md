@@ -6,6 +6,48 @@ Create a CV people can read and AI agents can discover. Publish explicitly, keep
 
 **Status:** public, v0.1.0 early development. Not yet ready for production use.
 
+## Find people by the work they do
+
+A person whose headline says “Builder” can still show up in a developer search. The directory gives people a way to browse public CVs, and the Model Context Protocol (MCP) server lets AI assistants search profiles and explain why someone matched.
+
+- **Public directory** (`/humans`) — Combine keywords, field of work, location, time zone and programming languages. Copy the URL to share a filtered search.
+- **World map** (`/world`) — Select a pin to see the public profiles behind it, or choose Sales, Marketing or Engineering to browse that field.
+- **Mobile CVs** — On narrow screens, the contact button sits below the profile details, aligned with the name. Desktop CVs keep the button on the right.
+- **AI search** (`/mcp`) — Search by role, skills, work preferences and geography. Open `/MCP` on your installation for connection instructions.
+
+## Try a search
+
+On your own installation, open the directory and choose **Nevada, United States**, enter **PST** and add **JavaScript, Python**. The search includes mapped cities such as Las Vegas and Reno. Both languages must match. You can run the same filters through the public API.
+
+```text
+GET /api/search?place=region-US-NV&within=1&timezone=PST&languages=JavaScript,Python
+```
+
+For an AI assistant, call `search_humans` with the following arguments to add a developer role requirement.
+
+```json
+{
+  "role": "developer",
+  "location": "Nevada",
+  "country": "US",
+  "timezone": "PST",
+  "languages": ["JavaScript", "Python"]
+}
+```
+
+### How matches work
+
+| Filter | Behavior |
+| --- | --- |
+| Location | Directory region and country selections include mapped cities within them. A map pin selects only profiles assigned to that pin. In MCP, use `location` for a place name and `country` for a two-letter country code. |
+| Time zone | Use an IANA name such as `America/Los_Angeles`, an English regional name, a common abbreviation or an offset such as `UTC+05:45`. Regional aliases work across seasons. Offsets use the time of the search. Use an exact zone when abbreviations such as CST or IST are ambiguous. |
+| Languages | Each language can match a declared skill or code in a linked public GitHub repository. Private CVs shared with approved teams use declared skills only for language matching. |
+| MCP role | Specific titles match current or past titles. Broad searches for `developer`, `marketing` and `sales` also check related skills and descriptions of past work. Developer searches can also match languages in recently updated public repositories. |
+
+For example, a marketing search can match SEO skills, and a sales search can match experience closing deals. The `role_match` field explains which evidence matched. A repository language is a clue about a project. It does not verify who wrote the code or how proficient they are.
+
+MCP results are alphabetical. Pass `next_after` back as `after` until the cursor is null, even if a filtered page is empty. Check for warnings when GitHub data is unavailable. Use `get_cv` to read a match, `get_opportunities` to check work preferences and `get_github_evidence` to inspect a public profile’s linked work. See [the discovery guide](discovery.md) for more examples.
+
 ## Build with AI. Contribute to open source.
 
 AI coding agents make it easier for anyone to help build the next generation of open-source software. Whether you are an experienced engineer or just starting out, you are welcome to contribute using Codex, Claude Code, Cursor, or whichever coding agent you prefer.
@@ -71,6 +113,7 @@ The CV editor offers optional city and region suggestions using a static catalog
 
 ```sh
 npm test
+node tests/time-zone.mjs
 ```
 
 Tests use fake configuration and mocked network requests. The MCP test binds a local loopback port. For database tests, install separate test dependencies and run the isolated database suites:
