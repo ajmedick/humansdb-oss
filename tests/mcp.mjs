@@ -54,6 +54,10 @@ try{
   await team.close()
  }
  if(!live){
+  for(const timezone of ['ET','EST','EDT','Eastern Time','America/Toronto']){
+   const found=await call('search_humans',{timezone})
+   assert.deepEqual(found.structuredContent.results.map(r=>r.handle),['example'])
+  }
   for(const timezone of ['PST','PDT','Pacific Time']){
    const found=await call('search_humans',{timezone,languages:['javascript','Python']})
    assert.deepEqual(found.structuredContent.results.map(r=>r.handle),['demo'])

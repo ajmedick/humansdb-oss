@@ -74,3 +74,5 @@ Ask an agent to find a remote Python documentation contractor and confirm whethe
 ## MCP language search
 
 Use search_humans with `{"timezone":"PST","languages":["JavaScript","Python"]}`. PT, PST and PDT match Pacific zones year-round. Each requested language or skill must appear in declared skills or the linked public GitHub language chart. Repository languages are evidence of code present, not verified proficiency. Private shared CVs use declared skills only. Follow next_after even on empty pages and check for partial-result warnings.
+
+Worldwide time zones work with IANA names, English regional names, common abbreviations and current UTC offsets including UTC+05:45. Regional aliases match across seasons. CST and IST can cover multiple regions. Specify a country or exact IANA zone for precision.

@@ -25,7 +25,7 @@ export function buildServer(credential){
    languages:z.array(z.string().trim().min(1).max(60)).min(1).max(10).optional().describe('Programming languages from declared skills or linked GitHub repositories. All required.'),
    role:field('Current headline contains'),location:field('City or region contains'),
    country:z.string().regex(/^[a-zA-Z]{2}$/).optional().describe('Two-letter country code'),
-   timezone:field('Pacific Time (PST, PDT, PT) or IANA zone such as America/Los_Angeles'),
+   timezone:field('Worldwide IANA zone, English regional name, common abbreviation or current UTC offset (UTC+05:30). Ambiguous abbreviations like CST and IST match multiple regions. Use country or an IANA zone to narrow.'),
    job_type:field('Job type contains, e.g. contract'),work_setting:field('Work setting contains, e.g. remote'),
    wants:field('What the person wants next contains'),limit:z.number().int().min(1).max(50).optional(),after:name.optional()
   })
