@@ -32,7 +32,7 @@ h1{font-size:clamp(38px,6vw,56px);line-height:1.1;letter-spacing:-.06em;margin:8
 .search{padding:0 18px;gap:12px}
 .search:focus-within{outline:2px solid #58585e}
 input{width:100%;min-width:0;padding:19px 0;border:none;outline:none;font:inherit;color:inherit}
-input::-webkit-search-cancel-button{display:none}
+.search input::-webkit-search-cancel-button{display:none}
 button{border:0;background:none;padding:10px 0;font-size:14px}
 button:hover,header a:hover,footer a:hover,.cv:hover strong{text-decoration:underline}
 #fields{display:flex;gap:4px}
@@ -59,6 +59,11 @@ main{padding:30px 0}.cv{display:grid;grid-template-columns:38px 1fr auto;padding
 .initials{width:38px;height:38px;font-size:13px}.role{display:block;margin:0}.meta{grid-area:2/2/3/4;text-align:left;max-width:none;white-space:normal}
 .search{padding:0 12px;gap:8px}footer{gap:12px}.skills{font-size:13px}}
 footer{flex-wrap:wrap}
+#criteria{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:10px}
+#criteria label{display:flex;align-items:center;gap:12px;background:white;border:1px solid #dadadd;border-radius:9px;padding:0 14px;color:#616167;font:12px Menlo,monospace;white-space:nowrap}
+#criteria label:focus-within{outline:2px solid #58585e}
+#criteria input{padding:12px 0;color:#38383d;font:15px Arial,sans-serif}
+@media(max-width:660px){#criteria{grid-template-columns:1fr;gap:7px}#criteria input{font-size:16px}#criteria span{min-width:72px}}
 </style>
 <script defer src="/humans.js"></script>
 </head>
@@ -72,6 +77,11 @@ footer{flex-wrap:wrap}
 <input type="search" maxlength="200" aria-label="Search public CVs" placeholder="Name, skill, role or location" autocomplete="off">
 <button type="button" id="clear" hidden>Clear</button>
 </form>
+<div id="criteria" role="group" aria-label="More filters">
+<label><span>Time zone</span><input type="search" id="timezone" maxlength="100" placeholder="PST, London, UTC+5:30" list="zones" autocomplete="off" spellcheck="false"></label>
+<label><span>Languages</span><input type="search" id="languages" maxlength="200" placeholder="JavaScript, Python" aria-label="Programming languages, separated by commas" autocomplete="off" spellcheck="false"></label>
+</div>
+<datalist id="zones"></datalist>
 <div class="bar">
 <button id="city" hidden></button>
 <span role="status">Loading public CVs…</span>

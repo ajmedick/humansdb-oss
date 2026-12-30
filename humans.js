@@ -6,6 +6,18 @@ const el=(type,cls,text)=>{
  node.textContent=text
  return node
 }
+const timezone=$('#timezone'),languages=$('#languages')
+const initial=new URLSearchParams(location.search)
+for(const box of [timezone,languages]){
+ box.value=(initial.get(box.id)||'').slice(0,box.maxLength)
+ box.oninput=()=>search(400)
+ box.onkeydown=e=>{if(e.key==='Enter')search()}
+}
+for(const value of ['Pacific Time','Mountain Time','Central Time','Eastern Time',...(Intl.supportedValuesOf?.('timeZone')||[])]){
+ const option=document.createElement('option')
+ option.value=value
+ $('#zones').append(option)
+}
 function cv(row){
  const name=row.person||row.handle
  const link=el('a','cv','')
@@ -16,8 +28,13 @@ function cv(row){
  details.append(el('strong','',name),el('span','role',row.role||''))
  const skills=(row.skills||[]).slice(0,3)
  if(skills.length)details.append(el('span','skills',skills.join(' · ')))
+ if(row.github_languages?.length){
+  const wanted=languages.value.toLowerCase().split(',').map(s=>s.trim())
+  const matched=row.github_languages.filter(v=>wanted.includes(v.toLowerCase()))
+  if(matched.length)details.append(el('span','skills','GitHub · '+matched.join(' · ')))
+ }
  const location=[row.location,row.country].filter(Boolean).join(', ')
- const meta=el('span','meta',[location,row.work_setting].filter(Boolean).join('\n'))
+ const meta=el('span','meta',[location,timezone.value.trim()?row.time_zone:'',row.work_setting].filter(Boolean).join('\n'))
  const arrow=el('span','arrow','→')
  arrow.setAttribute('aria-hidden','true')
  link.append(initials,details,meta,arrow)
@@ -50,13 +67,14 @@ async function load(url){
  try{
   const response=await fetch(url,{signal:current.signal})
   if(!response.ok)throw Error()
-  const {results,next,cityLabel}=await response.json()
+  const {results,next,cityLabel,warning}=await response.json()
   if(current.signal.aborted)return
   if((city||place)&&cityLabel)cityButton.textContent=cityLabel+' ×'
   const start=list.childElementCount
   list.append(...results.map(cv))
   const count=list.childElementCount
-  statusLine.textContent=count?count+(next?'+':'')+' public CV'+(count===1?'':'s'):input.value.trim()?'No matches. Try fewer words.':field?'No public CVs match this filter.':(city||place)?'No public CVs in this location.':'No public CVs yet.'
+  statusLine.textContent=count?count+(next?'+':'')+' public CV'+(count===1?'':'s'):next?'More profiles to check.':timezone.value.trim()||languages.value.trim()?'No matches. Try fewer filters.':input.value.trim()?'No matches. Try fewer words.':field?'No public CVs match this filter.':(city||place)?'No public CVs in this location.':'No public CVs yet.'
+  if(warning)statusLine.textContent+=' '+warning
   if(start&&results.length)list.children[start].focus()
   if(next){
    action.textContent='Show more'
@@ -79,6 +97,10 @@ function search(delay=0){
  clearButton.hidden=!input.value
  const q=input.value.trim()
  const params=new URLSearchParams()
+ if(timezone.value.trim())params.set('timezone',timezone.value.trim())
+ const names=languages.value.split(',').map(s=>s.trim()).filter(Boolean)
+ if(names.length>10||names.some(s=>s.length>60)){statusLine.textContent='Use up to 10 languages, each under 61 characters.';return}
+ if(names.length)params.set('languages',names.join(','))
  if(field)params.set('field',field)
  if(city)params.set('city',city)
  if(place)params.set('place',place)
