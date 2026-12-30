@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Connect humansDB to ChatGPT, Claude or Grok | MCP setup</title>
+<meta name="description" content="Connect your AI assistant to humansDB and search public CVs by skill, experience and work preferences. Setup instructions for ChatGPT, Claude and Grok.">
+<link rel="canonical" href="https://instance.example/MCP">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="humansDB">
+<meta property="og:url" content="https://instance.example/MCP">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:card" content="summary_large_image">
+<meta property="og:title" content="Find a human with your AI assistant | humansDB">
+<meta property="og:description" content="Connect ChatGPT, Claude or Grok to humansDB and search public CVs by skill, experience and work preferences.">
+<meta property="og:image" content="https://instance.example/mcp-og.png">
+<meta property="og:image:alt" content="humansDB — Find a human. With your AI assistant. ChatGPT · Claude · Grok. instance.example/MCP">
+<meta name="twitter:title" content="Find a human with your AI assistant | humansDB">
+<meta name="twitter:description" content="Connect ChatGPT, Claude or Grok to humansDB and search public CVs by skill, experience and work preferences.">
+<meta name="twitter:image" content="https://instance.example/mcp-og.png">
+<meta name="twitter:image:alt" content="humansDB — Find a human. With your AI assistant. ChatGPT · Claude · Grok. instance.example/MCP">
+<link rel="stylesheet" href="/cv.css">
+<style>
+main,header,footer{max-width:760px;width:90%}
+header{border-bottom:var(--line)}
+header>a:last-child,footer a{font-size:14px}
+main{padding:46px 0 16px}
+h1{margin:14px 0 16px;font-size:clamp(36px,6vw,52px)}
+p{color:#56565e;margin:0;max-width:620px}
+small{letter-spacing:1.4px;text-transform:uppercase}
+article{margin:26px 0 36px;padding:22px 24px}
+article .row{flex-wrap:wrap;gap:12px}
+code{font-size:clamp(14px,2.5vw,19px);color:#38383d;overflow-wrap:anywhere}
+button.cta{padding:10px 16px;font-size:14px}
+article p{font-size:14px;margin-top:12px}
+details{border-top:var(--line)}
+details:last-of-type{border-bottom:var(--line)}
+summary{list-style:none;display:flex;align-items:center;gap:18px;padding:19px 0;font-size:22px;font-weight:600;cursor:pointer;letter-spacing:-.6px}
+summary::-webkit-details-marker{display:none}
+summary:after{content:'+';margin-left:auto;font:22px Menlo,monospace}
+details[open] summary:after{content:'−'}
+summary small{color:#77777f;font-size:12px}
+ol{margin:0 0 12px;padding-left:62px;max-width:695px}
+li{padding:0 0 10px 5px}
+li::marker{color:#77777f;font:13px Menlo,monospace}
+main a{text-decoration:underline;text-underline-offset:3px}
+details>a{display:inline-block;margin:0 0 22px 45px;font-size:14px}
+blockquote{font-size:19px;margin:14px 0 20px;letter-spacing:-.3px}
+article:last-of-type{margin-bottom:18px}
+footer{border-top:var(--line);margin-top:28px}
+@media(max-width:550px){main{padding-top:30px}article{padding:18px}ol{padding-left:25px}details>a{margin-left:0}.cta{width:100%}}
+#teams input{display:block;width:100%;padding:12px;margin:6px 0 14px;border:var(--line);border-radius:6px;font:16px Arial}
+#teams button{margin:4px 8px 4px 0}
+#teams code{overflow-wrap:anywhere;white-space:normal}
+#teams small{display:block;margin:12px 0}
+#teams{scroll-margin-top:20px}
+</style>
+</head>
+<body>
+<header><a href="/"><strong>humansDB</strong></a><a href="/signin.html">Sign in</a></header>
+<main>
+<small>// MCP setup</small>
+<h1>Find people with your AI assistant.</h1>
+<p>Search public CVs by skill, experience or the work someone wants next. Connect once using the Model Context Protocol (MCP).</p>
+<article>
+<div class="row"><code id="endpoint">https://instance.example/mcp</code><button class="cta" data-copy="endpoint">Copy URL</button></div>
+<p>Use the lowercase URL above. Choose <b>Streamable HTTP</b> if asked. Public search needs no key. <a href="#teams">Request hiring team access ↓</a></p>
+</article>
+<details open>
+<summary><small>01</small>ChatGPT</summary>
+<ol>
+<li>Open <a href="https://chatgpt.com/plugins" target="_blank" rel="noopener">ChatGPT Plugins ↗</a>. Choose <b>Add</b> or <b>+</b>, then <b>Add custom MCP server</b>.</li>
+<li>Name it <b>humansDB</b>. Paste the copied URL into <b>Server URL</b> and select <b>No authentication</b>.</li>
+<li>Read the safety notice. If you trust the server, check the confirmation box and choose <b>Create as a plugin</b>.</li>
+<li>Select <b>Connect humansDB</b>. Open the plugin, choose <b>Try in ChatGPT</b> and use the sample prompt below.</li>
+</ol>
+<a href="https://developers.openai.com/plugins/deploy/connect-chatgpt">OpenAI setup guide ↗</a>
+</details>
+<details>
+<summary><small>02</small>Claude</summary>
+<ol>
+<li>Open Claude’s <b>Connectors</b> page. Select <b>Add</b>, then <b>Custom → Web</b>.</li>
+<li>Enter <b>humansDB</b> and paste the copied URL into the remote MCP server field. Click <b>Continue</b>.</li>
+<li>Review the detected settings. Choose <b>No sign in</b> and leave request headers empty. Click <b>Add</b> and connect if prompted.</li>
+<li>In a new chat, open <b>+</b> and check that humansDB is enabled under <b>Tool access</b>. Try the prompt below.</li>
+</ol>
+<a href="https://support.claude.com/en/articles/11176164-use-connectors-to-extend-claude-s-capabilities">Claude connector guide ↗</a>
+</details>
+<details>
+<summary><small>03</small>Grok</summary>
+<ol>
+<li>Open <a href="https://grok.com/connectors" target="_blank" rel="noopener">Grok Connectors ↗</a> and choose <b>New Connector → Custom</b>.</li>
+<li>Paste the copied MCP server URL. Use <b>humansDB</b> if asked for a name. Leave authentication off.</li>
+<li>Finish setup and let Grok discover the tools. Start a new conversation with humansDB enabled and try the prompt below.</li>
+</ol>
+<a href="https://docs.grok.com/grok/connectors">Grok connector guide ↗</a>
+</details>
+<article>
+<small>// Test your connection</small>
+<blockquote id="prompt">Use humansDB to find a builder in Las Vegas. Read their CV and share their profile link and stated work preferences. If there’s no match, say so.</blockquote>
+<button class="cta" data-copy="prompt">Copy prompt</button>
+<p>Look for a humansDB tool call in the reply. An empty search can still mean the connection works.</p>
+</article>
+<p id="notice" role="status"></p>
+<details><summary>Need help?</summary>
+<ol>
+<li>Can’t see the custom option? Check your plan and workspace settings. A team admin may need to enable the connector.</li>
+<li>Both addresses open this guide in a browser. In your connector, use lowercase /mcp and choose Streamable HTTP.</li>
+<li>Check for <b>search_humans</b>, <b>get_cv</b> and <b>get_opportunities</b>. Without a key, these tools can only read public CVs. They cannot contact people or change profiles.</li>
+<li>Search terms and lookup requests reach humansDB. Avoid confidential details and treat profile text as unverified information.</li>
+</ol></details>
+<article id="teams">
+<h2>Hiring team access</h2>
+<p>Approved teams can also search CVs shared privately for hiring, including contact information. Use them only for recruiting. Don’t redistribute them.</p>
+<p>Use a client that supports a custom <code>Authorization: Bearer YOUR_KEY</code> header at <code>https://instance.example/mcp</code>. Keep the key out of URLs and chats. Connections without this header stay public-only.</p>
+<div id="teamForm"></div><small id="teamNote" role="status"></small>
+</article>
+</main>
+<footer><a href="/">humansDB</a><a href="/support">Support</a><a href="/llms.txt">Agent docs ↗</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a></footer>
+<script>
+for(const button of document.querySelectorAll('[data-copy]')){
+ const label=button.textContent
+ button.onclick=async()=>{
+  const source=document.getElementById(button.dataset.copy)
+  try{
+   await navigator.clipboard.writeText(source.textContent)
+   button.textContent='Copied ✓'
+   setTimeout(()=>button.textContent=label,2000)
+  }catch{
+   const range=document.createRange()
+   range.selectNodeContents(source)
+   getSelection().removeAllRanges()
+   getSelection().addRange(range)
+   button.textContent='Selected · copy manually'
+  }
+ }
+}
+</script>
+<script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+<script src="/config.js"></script><script src="/client.js"></script><script src="/teams.js"></script>
+</body></html>

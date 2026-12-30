@@ -1,0 +1,77 @@
+import {Client} from '@modelcontextprotocol/sdk/client/index.js'
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js'
+import {createServer} from 'node:http'
+import assert from 'node:assert/strict'
+import handler from '../api/mcp.mjs'
+const live=process.argv.includes('--live')
+let http
+if(!live){
+ http=createServer(handler)
+ await new Promise(resolve=>http.listen(0,'127.0.0.1',resolve))
+ const real=global.fetch
+ global.fetch=async(input,opts)=>{
+  const url=new URL(input.url||input)
+  if(url.hostname==='127.0.0.1')return real(input,opts)
+  assert(url.hostname.endsWith('.supabase.co'))
+  if(url.pathname.endsWith('/rpc/team_read')){
+   const {credential,target}=JSON.parse(opts.body)
+   if(credential!=='hdb_'+'a'.repeat(64))return Response.json({}, {status:403})
+   if(target==='')return Response.json(true)
+   if(target===null)return Response.json([{handle:'opted',private:true}])
+   return Response.json(target==='opted'?{private:true,profile:{person:'Opted',bio:'Agent sample',contact:'team@example.test',setting:'Hybrid'}}:null)
+  }
+  if(url.pathname.endsWith('/rpc/search_cvs')){
+   const f=JSON.parse(url.searchParams.get('filters'))
+   if(f.skills)assert.deepEqual(f.skills,['C++','SEO'])
+   return Response.json([{handle:'demo'},{handle:'example'}])
+  }
+  assert(url.pathname.endsWith('/cv_profiles'))
+  return Response.json(url.searchParams.get('handle')==='eq.demo'?[{profile:{person:'Demo',photo:'not-for-agents',setting:'Hybrid'}}]:[])
+ }
+}
+const endpoint=new URL(live?process.env.SITE_ORIGIN+'/mcp':'http://127.0.0.1:'+http.address().port+'/mcp')
+const client=new Client({name:'humansdb-test',version:'1.0.0'})
+const call=(name,args)=>client.callTool({name,arguments:args})
+try{
+ for(const method of ['GET','HEAD']){
+  const browser=await fetch(endpoint,{method,headers:{Accept:'text/html,application/xhtml+xml'},redirect:'manual'})
+  assert.equal(browser.status,307)
+  assert.equal(browser.headers.get('location'),'/MCP')
+ }
+ for(const Accept of ['*/*','text/event-stream','text/event-stream,text/html']){
+  assert.equal((await fetch(endpoint,{headers:{Accept},redirect:'manual'})).status,405)
+ }
+ assert.equal((await fetch(endpoint,{method:'POST',headers:{Origin:'https://example.invalid'}})).status,403)
+ await client.connect(new StreamableHTTPClientTransport(endpoint))
+ if(!live){
+  const team=new Client({name:'team',version:'1'})
+  await team.connect(new StreamableHTTPClientTransport(endpoint,{requestInit:{headers:{Authorization:'Bearer hdb_'+'a'.repeat(64)}}}))
+  const cv=await team.callTool({name:'get_cv',arguments:{handle:'opted'}})
+  assert(cv.structuredContent.private && cv.structuredContent.markdown.includes('team@example.test'))
+  assert((await call('get_cv',{handle:'opted'})).isError)
+  await team.close()
+ }
+ const {tools}=await client.listTools()
+ assert.deepEqual(tools.map(t=>t.name).sort(),['get_cv','get_opportunities','search_humans'])
+ assert(tools.every(t=>t.annotations.readOnlyHint))
+ console.log('Connected',client.getServerVersion(),tools.map(t=>t.name))
+ const search=await call('search_humans',live?{limit:1}:{skills:['C++','SEO'],limit:1})
+ assert(!search.isError,search.content[0].text)
+ const {results,next_after}=search.structuredContent
+ assert.equal(results.length,1)
+ const {handle}=results[0]
+ assert.equal(next_after,handle)
+ if(live){
+  const second=await call('search_humans',{after:next_after,limit:1})
+  assert.notEqual(second.structuredContent.results[0].handle,handle)
+ }
+ const cv=await call('get_cv',{handle})
+ assert(cv.structuredContent.markdown.includes('https://instance.example/'+handle))
+ assert(!cv.structuredContent.markdown.includes('not-for-agents'))
+ const prefs=await call('get_opportunities',{handle})
+ assert('wants' in prefs.structuredContent)
+ if(!live)assert.equal(prefs.structuredContent.work_setting,'Hybrid')
+ for(const tool of ['get_cv','get_opportunities'])assert((await call(tool,{handle:'unavailable-test-7c0374'})).isError)
+ assert((await call('search_humans',{limit:100})).isError)
+ console.log('Search, pagination, CV, preferences and error checks passed')
+}finally{await client.close();http?.close()}

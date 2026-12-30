@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://instance.example/sitemap.xml

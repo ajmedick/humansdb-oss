@@ -1,0 +1,45 @@
+begin;
+insert into cv_mail.settings(singleton,site_origin,sender_email,mail_enabled) values(true,'https://instance.example','sender@example.invalid',true) on conflict(singleton) do update set site_origin=excluded.site_origin,sender_email=excluded.sender_email,mail_enabled=true;
+do $$
+declare
+ a uuid:=gen_random_uuid();
+ s text:='signup-'||left(a::text,8);
+ msg jsonb;
+begin
+ assert not has_schema_privilege('authenticated','cv_mail','usage');
+ assert not has_function_privilege('anon','cv_mail.deliver_signups()','execute');
+ insert into auth.users(id) values(a);
+ perform cv_mail.collect_signups();
+ assert not exists(select from cv_mail.signup_alerts where user_id=a);
+ update auth.users set email_confirmed_at=now() where id=a;
+ perform cv_mail.collect_signups();
+ assert not exists(select from cv_mail.signup_ready where user_id=a);
+ update cv_mail.signup_alerts set created_at=now()-interval '6 minutes' where user_id=a;
+ assert exists(select from cv_mail.signup_ready where user_id=a and slug is null);
+ perform cv_mail.finish_signup(a,false,200);
+ assert not exists(select from cv_mail.signup_ready where user_id=a);
+ insert into public.cv_handles(owner_id,handle) values(a,s);
+ assert not exists(select from cv_mail.signup_ready where user_id=a);
+ insert into public.cv_headers(handle,person) values(s,'Hidden Name');
+ assert exists(select from cv_mail.signup_ready where user_id=a and slug=s and visibility='Private' and stage='notified');
+ select cv_mail.signup_payload('owner@example.invalid',slug,visibility,true) into strict msg from cv_mail.signup_ready where user_id=a;
+ assert msg->>'text' like '%https://instance.example/'||s;
+ assert msg::text not like '%Hidden Name%';
+ perform cv_mail.finish_signup(a,true,200);
+ perform cv_mail.collect_signups();
+ assert not exists(select from cv_mail.signup_ready where user_id=a);
+ delete from auth.users where id=a;
+ assert not exists(select from cv_mail.signup_alerts where user_id=a);
+ a:=gen_random_uuid();
+ insert into auth.users(id,email_confirmed_at) values(a,now());
+ insert into public.cv_handles(owner_id,handle) values(a,s);
+ insert into public.cv_profiles(handle,profile) values(s,'{"person":"Example"}');
+ perform cv_mail.collect_signups();
+ assert exists(select from cv_mail.signup_ready where user_id=a and visibility='Public' and stage='waiting');
+ perform cv_mail.finish_signup(a,true,503);
+ assert exists(select from cv_mail.signup_ready where user_id=a and attempts=1 and due>now());
+ perform cv_mail.finish_signup(a,true,200);
+ assert not exists(select from cv_mail.signup_ready where user_id=a);
+end $$;
+select 'signup tests passed' as result;
+rollback;

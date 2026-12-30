@@ -1,0 +1,75 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>CV · humansDB</title>
+<link rel="stylesheet" href="cv.css">
+<header><a href="/"><strong>humansDB</strong></a><code id="slug"></code></header>
+<main><p id="message" role="status">Loading profile…</p><div id="sheet" hidden></div></main>
+<footer><button hidden onclick="print()">Print / PDF</button><a id="json" hidden>JSON ↓</a><span class="footer-links"><a href="/MCP" title="MCP setup guide">MCP</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/signin.html">Sign in</a></span></footer>
+<!--profile-data--><script>const $=q=>document.querySelector(q),el=tag=>document.createElement(tag)</script>
+<script src="config.js"></script><script src="timezone.js"></script><script src="github.js"></script><script src="profile-ui.js"></script>
+<script>
+function maskProfile(date,zone){
+ const stamp=new Date(date).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric',timeZone:zone||'UTC'})
+ cv('.meta').textContent=[cv('.meta').textContent,'Updated '+stamp].filter(Boolean).join(' · ')
+ cv('.contact').hidden=false
+ cv('.contact').innerHTML='<span class="cta masked" aria-hidden="true">Contact ↗</span>'
+ cv('dialog').remove()
+ const style=el('style')
+ style.textContent=`
+ .masked{filter:blur(5px);opacity:.55;pointer-events:none;user-select:none}
+ .private-note{padding:15px 4.5%;border-bottom:var(--line);font:14px/1.5 Arial;color:#57575e;background:#fafafa}
+ .private-note b{color:#38383d;margin-right:8px}
+ .lines{margin:20px 0 8px}
+ .lines i{display:block;background:#9e9ea4;height:10px;margin:0 0 14px;border-radius:5px}
+ .lines i:nth-child(2){width:88%}.lines i:last-child{width:61%}
+ `
+ sheet.append(style)
+ const note=el('div')
+ note.className='private-note'
+ note.innerHTML='<b>Private CV</b> Contact details and CV sections are hidden.'
+ cv('.grid').before(note)
+ function block(title){
+  return '<h2>'+title+'</h2><div class="masked lines" aria-hidden="true"><i></i><i></i><i></i></div>'
+ }
+ cv('section').innerHTML=block('About')+'<hr>'+block('Selected experience')
+ cv('aside').innerHTML=block('Skills')+'<hr>'+block('Opportunities')
+}
+async function loadPublic(){
+ const user=(location.pathname==='/profile.html'?new URLSearchParams(location.search).get('u')||'':location.pathname.slice(1)).toLowerCase()
+ if(!/^[a-z0-9_-]{1,32}$/.test(user))throw Error()
+ const initial=$('#initial')
+ let row,limited
+ if(initial){const payload=JSON.parse(initial.textContent);row={profile:payload.data};limited=payload.limited}
+ else{
+ const response=await fetch(projectURL+'/rest/v1/cv_profiles?select=profile&handle=eq.'+user,{headers:{apikey:publicKey},cache:'no-store'})
+ if(!response.ok)throw Error()
+ ;[row]=await response.json()
+ limited=!row
+ if(limited){
+  const res=await fetch(projectURL+'/rest/v1/cv_headers?select=person,role,photo,location,country,time_zone,updated_at&handle=eq.'+user,{headers:{apikey:publicKey},cache:'no-store'})
+  if(!res.ok)throw Error()
+  const [header]=await res.json()
+  if(header)row={profile:header}
+ }
+ }
+ const download=row&&JSON.stringify(row.profile,null,2)
+ if(!row){$('#message').textContent='This profile is private or unavailable.';return}
+ const d=row.profile
+ for(const k of ['person','role','location','country','time_zone','contact','github','website','x','skills'])if(typeof d[k]!=='string')d[k]=''
+ for(const [k,normalize] of Object.entries(formats))d[k]=normalize(d[k])
+ const photo=typeof d.photo==='string'&&/^data:image\/jpeg;base64,[a-zA-Z0-9+/=]+$/.test(d.photo)?d.photo:''
+ renderProfile(d,photo,id=>d[id]||[],{projects:'What I’m building',jobs:'Selected experience',type:'Job type',setting:'Work setting',github:'GitHub',x:'X',website:'Website'})
+ $('#readable')?.remove()
+ if(!initial)document.title=d.person+' · humansDB'
+ $('#slug').textContent='/'+user
+ $('#message').hidden=true
+ if(limited)maskProfile(d.updated_at,d.time_zone)
+ $('#sheet').hidden=$('footer button').hidden=$('#json').hidden=false
+ $('#json').href=URL.createObjectURL(new Blob([download],{type:'application/json'}))
+ if (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')$('#json').href='/'+user+'.json'
+ $('#json').download=user+'.json'
+}
+loadPublic().catch(()=>{$('#message').hidden=false;$('#message').textContent='Could not load this profile.'})
+addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
+</script></html>

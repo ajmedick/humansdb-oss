@@ -1,0 +1,93 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Build your CV · humansDB</title>
+<style>
+*{box-sizing:border-box}body{background:#f7f7f7;color:#38383d;font:15px/1.5 "Helvetica Neue",Arial,sans-serif;margin:auto;width:min(1250px,94%);--line:1px solid #dedede}
+header,.row,.hero{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:22px 0;border-bottom:var(--line)}a{color:inherit;text-decoration:none}header a{font:bold 23px Menlo,monospace;letter-spacing:-1.6px}
+small,h2,summary,output{font:12px/1.55 Menlo,monospace;color:#636368}
+h2,summary{font-weight:bold;text-transform:uppercase;letter-spacing:1px;color:#38383d}h2:before,summary:before{content:"// ";color:#888}summary{cursor:pointer;padding:19px 0}
+h1,h3,p,h2{margin:0}h1{letter-spacing:-.055em;line-height:1.12}p{color:#59595e}
+button,input,textarea,select{font:inherit;color:inherit;border:var(--line);border-radius:6px;padding:10px 12px;background:white}
+button{font-size:14px;cursor:pointer}button:hover{background:#eee}.primary{background:#38383d;color:white;border-color:#38383d}.primary:hover{background:#232329}
+#workspace{display:grid;grid-template-columns:minmax(320px,35%) 1fr;gap:clamp(18px,3vw,46px);padding:30px 0 65px;align-items:start}
+#preview{position:sticky;top:14px;max-height:calc(100vh - 28px);overflow:auto}
+.row{margin-bottom:16px;flex-wrap:wrap}details{margin-bottom:10px;padding:0 19px}label{display:block;font-size:14px;margin-bottom:16px}input,textarea,select{display:block;width:100%;margin-top:5px;font-size:15px}textarea{resize:vertical;min-height:90px}input:focus,textarea:focus{outline:1px solid #555}
+article{overflow-wrap:anywhere}.hero{justify-content:start;padding:30px;border-bottom:var(--line);gap:18px}
+#avatar{background:#eee;border-radius:9px;width:74px;height:74px;display:grid;place-items:center;font:23px Menlo;flex:none}
+#name{font-size:clamp(28px,3vw,42px);margin-bottom:5px}
+#columns{display:grid;grid-template-columns:63% 37%;min-height:320px}
+section,aside{padding:26px}aside{border-left:var(--line);background:#fbfbfb}
+article p{white-space:pre-line;color:#48484d;margin-top:10px}article div.block+div.block{border-top:var(--line);margin-top:22px;padding-top:22px}
+.tag{display:inline-block;background:#eee;border-radius:4px;padding:4px 7px;margin:6px 5px 0 0;font:12px Menlo,monospace}
+#switch{display:none}.muted{color:#77777c}#actions{display:flex;gap:6px}#actions button{padding:8px 11px}
+[hidden]{display:none!important}
+@media(max-width:850px){#workspace{display:block;padding-top:15px}#switch{display:block;position:sticky;top:0;padding:10px 0;background:#f7f7f7;z-index:2}#switch button{width:50%}#workspace:not(.show) #preview,.show #editor{display:none}#preview{max-height:none;position:static}header a{font-size:19px}input,textarea{font-size:16px}.hero,section,aside{padding:20px}}
+@media(max-width:550px){#columns{display:block}aside{border:0;border-top:var(--line)}#avatar{width:50px;height:50px;font-size:16px}.hero{gap:10px}#actions button{font-size:12px;padding:7px}}
+@media print{.hint{display:none!important}body{width:100%;background:white}header,#switch,#editor,#preview>.row{display:none!important}#workspace,#workspace #preview{display:block!important;max-height:none;overflow:visible;position:static;padding:0}#columns{display:grid}.block{break-inside:avoid}}
+article,details{background:white;border:var(--line);border-radius:10px}
+.intro{font-size:15px;margin:0 0 20px}
+.counter{float:right;font:11px/21px Menlo,monospace;color:#69696e}
+.limit{color:#944834}
+.job{border-top:var(--line);padding:15px 0}
+.job button{padding:4px 8px;font-size:12px}
+.add{width:100%;margin:0 0 16px}
+#clear{border:0;background:none;color:#656569;padding:0}
+article h3{font-size:16px;margin-top:16px}
+article h3+p{margin-top:4px}
+#avatar img,#thumb{width:100%;height:100%;object-fit:cover;border-radius:9px}
+#avatar{overflow:hidden}
+#thumb{width:48px;height:48px}
+#photoRow{justify-content:flex-start;gap:9px;margin-bottom:6px}
+#photoRow button{padding:7px 10px}
+#photoHelp{display:block;margin-bottom:16px}
+.add:disabled{color:#67676b;background:#f7f7f7;cursor:default}
+summary small{float:right;text-transform:none;letter-spacing:0}
+article a{text-decoration:underline;text-underline-offset:3px}
+
+#switch{display:flex;position:static;padding:4px;background:#eaeaea;border-radius:8px;gap:2px}
+#switch button{border:0;background:transparent;width:auto;font-size:13px;padding:7px 13px}
+#switch button.primary{color:#38383d;background:white;box-shadow:0 1px 3px #38383d20}
+body:has(.show){width:min(980px,94%)}
+body:has(.show) header{border:none;padding:25px 0}
+#url{margin-right:auto}
+#workspace.show{display:block;padding:0}
+.show #editor{display:none}
+.show #preview{overflow:visible;max-height:none;position:static}
+#tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:15px 0}
+#tools button{border:0;background:none;font:12px Menlo,monospace;color:#575757}
+#tools button:hover{text-decoration:underline}
+@media(max-width:650px){#url{display:none}body:has(.show) header{padding:16px 0}}
+@media print{#tools{display:none}}
+</style><link rel="stylesheet" href="publish.css">
+<header><a href="index.html">humansDB</a><small id="url"></small><div id="switch"><button class="primary" id="edit">Edit</button><button id="see">Preview</button><button id="publish">Publish CV ↗</button></div><button id="sync">Private sync</button><button id="settings" aria-label="Settings" title="Settings"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M3 6h4m4 0h10M3 12h10m4 0h4M3 18h4m4 0h10"/><circle cx="9" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="9" cy="18" r="2"/></svg><span>Settings</span></button></header>
+<main id="workspace">
+<div id="editor">
+<div class="row"><h1>Your CV</h1><output id="status"></output></div>
+<p class="intro"><b>Don’t worry, it’s quick.</b> Build and preview without an account. Your draft stays in this browser. Tell us what you did and what changed. Skip anything that doesn’t fit.</p>
+<template id="photoTemplate">
+<div class="row" id="photoRow"><img id="thumb" hidden alt="Profile"><input hidden type="file" id="picker" accept="image/jpeg,image/png,image/webp"><button id="upload">Upload photo</button><button id="remove" hidden>Remove</button></div>
+<small id="photoHelp" role="status">JPG, PNG or WebP · up to 10 MB</small></template>
+<div id="fields"></div><div class="row"><a href="index.html">← Home</a></div>
+<small>Draft edits stay in this browser until you sync or publish.</small></div>
+<div id="preview"><div id="sheet"></div>
+<div id="tools"><small>Private preview</small><div id="actions"><button id="print">Print / PDF</button><button id="md">Markdown ↓</button><button id="json">JSON ↓</button></div></div></div></main>
+<dialog id="flow" aria-labelledby="flowTitle">
+<form id="steps" autocomplete="off">
+<div class="row"><small id="step"></small><button type="button" id="dismiss" aria-label="Close">×</button></div>
+<h2 id="flowTitle" tabindex="-1"></h2>
+<div id="body"></div>
+<div class="row" id="controls"><button type="button" id="previous">Back</button><button class="primary" id="advance">Continue →</button></div>
+<button id="copyPublished" type="button" hidden>Copy link</button>
+<small role="status" class="notice"></small>
+</form></dialog>
+<dialog id="cloud" aria-labelledby="cloudTitle">
+<div class="row"><h2 id="cloudTitle">Private sync</h2><button class="close" aria-label="Close">×</button></div>
+<p id="cloudNote" role="status"></p>
+<form hidden id="cloudLogin"><label>Email address<input id="loginEmail" required type="email" autocomplete="email"></label>
+<small class="account-terms">By creating an account, you agree to our <a href="/terms" target="_blank" rel="noopener">Terms of Service</a> and <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>.</small>
+<button class="primary">Email me a sign-in link</button></form>
+<div id="cloudActions" hidden><button class="primary" id="saveOnline">Save private copy</button> <button id="restore">Restore copy</button> <button id="signout">Sign out</button></div>
+<small>Manual sync includes your CV and photo. Signing out leaves the local draft on this device. Publishing is separate from private sync.</small></dialog>
+<script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script><script src="config.js"></script><script src="client.js"></script><script src="timezone.js"></script><script src="github.js"></script><script>const $=q=>document.querySelector(q),el=tag=>document.createElement(tag)</script><script src="profile-ui.js"></script><script src="boot.js"></script></html>

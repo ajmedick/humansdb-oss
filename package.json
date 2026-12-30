@@ -1,0 +1,24 @@
+{
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "@supabase/supabase-js": "2.121.0",
+    "@vercel/og": "^1.4.0",
+    "all-the-cities": "^3.1.0",
+    "d3-geo": "^3.1.2",
+    "esbuild": "^0.28.2",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2",
+    "zod": "^4.6.7"
+  },
+  "name": "humansdb-oss",
+  "version": "0.1.0",
+  "license": "AGPL-3.0-only",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "build:local": "node --env-file=.env build.mjs",
+    "test": "npm run test:offline && npm run test:mcp",
+    "test:offline": "node --import ./tests/setup.mjs tests/account-settings.mjs && node --import ./tests/setup.mjs tests/agents.mjs && node --import ./tests/setup.mjs tests/discovery.mjs && node --import ./tests/setup.mjs tests/world.mjs && node --import ./tests/setup.mjs tests/config.mjs",
+    "test:mcp": "node --import ./tests/setup.mjs tests/mcp.mjs"
+  }
+}

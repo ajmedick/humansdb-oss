@@ -1,0 +1,62 @@
+{
+  "buildCommand": "node build.mjs",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/admin", "destination": "/admin.html" },
+    { "source": "/privacy", "destination": "/privacy.html" },
+    { "source": "/terms", "destination": "/terms.html" },
+    { "source": "/support", "destination": "/support.html" },
+    { "source": "/humans", "destination": "/humans.html" },
+    {
+      "source": "/world",
+      "destination": "/world.html"
+    },
+    {
+      "source": "/MCP",
+      "destination": "/mcp-guide.html"
+    },
+    {
+      "source": "/mcp",
+      "destination": "/api/mcp"
+    },
+    {
+      "source": "/sitemap.xml",
+      "destination": "/api/sitemap"
+    },
+    {
+      "source": "/share/:username([A-Za-z0-9_-]+).png",
+      "destination": "/api/share?username=:username"
+    },
+    {
+      "source": "/:username([A-Za-z0-9_-]+).md",
+      "destination": "/api/markdown?username=:username"
+    },
+    {
+      "source": "/:username([A-Za-z0-9_-]+).json",
+      "destination": "/api/profile?username=:username"
+    },
+    {
+      "source": "/:handle([A-Za-z0-9_-]+)",
+      "destination": "/api/page?handle=:handle"
+    }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "private, no-store"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ]
+}

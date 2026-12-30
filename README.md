@@ -2,18 +2,62 @@
 
 *A human index for the age of AI.*
 
-An independently deployable CV builder and human directory for people and AI agents. The community edition is intended to include the CV editor, public discovery API, MCP server, and database schema.
+Create a CV people can read and AI agents can discover. Publish explicitly, keep draft edits separate, and choose what information to share. This standalone edition uses your own database and deployment. No live humansDB accounts, profile data or service configuration is included.
 
-**Status: private staging. This repository is not yet a runnable release.** Application source must be sanitized and verified before import. No live accounts, CV exports, credentials, or production configuration will be copied.
+**Status:** private staging, v0.1.0 development. Not yet ready for public release or production use.
 
-## Deployment isolation
+## Setup
 
-Every installation must use its own Supabase project and site origin. There are no production defaults. Copy `.env.example` to an ignored local `.env` file, then fill in your own values. The configuration module rejects missing values, invalid URLs and elevated API keys.
+Requirements: Node.js 22+, npm, your own Supabase project and a Vercel-compatible serverless deployment. Use a newly created development project, never an existing production database. Set all environment values in both the build and server runtime.
 
-The full installation procedure will be added as the application is imported and validated. Do not run migrations against an existing production database.
+1. Copy `.env.example` to `.env` (gitignored). Fill in `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SITE_ORIGIN` and `SUPPORT_EMAIL` with your own values. Only publishable keys are permitted, never secret or service-role keys. There is no fallback.
+2. In your own Supabase development project, enable the required extensions (pg_cron, http in extensions, pgcrypto in extensions and Supabase Vault). Review and apply the SQL files under `supabase/migrations` in filename order, each in a transaction. Do not apply these to an existing installation. Full fresh-instance validation is pending.
+3. Set the Supabase Auth site URL and allowed redirect URL to your own site origin and `/auth.html`. Configure your own email delivery. Optional sign-in templates are in `supabase/templates/`.
+4. Install and build:
 
-See [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) for the staging plan and [SECURITY.md](SECURITY.md) for security expectations.
+   ```sh
+   npm ci --ignore-scripts
+   npm run build:local
+   ```
+
+5. Deploy with the included Vercel configuration, using the environment values from step 1 (not a committed .env file). Only serve generated `dist/` and serverless `api/` routes; never serve the source root as static files. Static UI preview can serve dist/ on loopback; dynamic APIs require a compatible serverless development environment.
+
+The build exits with an error if configuration is missing or invalid. The browser receives only the explicit publishable key, never an elevated key. Server API calls use the same environment settings.
+
+## Owner setup and optional email/monitoring
+
+No administrator is bootstrapped automatically. Once your operator has a verified account, use the database SQL editor as database owner to add the verified account UUID to `cv_private.admins`. Check the account identity before inserting it. Never grant this role through an anonymous client.
+
+Outbound email and monitoring are **off by default**. No automatic cron schedules are created by migrations. Configure them only after reviewing deployment settings and privacy obligations:
+
+- Insert a single `cv_mail.settings` row with `site_origin`, `sender_email`, optional `notification_email`, and explicit `mail_enabled` / `monitoring_enabled` values. These must be your own HTTPS site and verified sender address. Keep the table inaccessible to clients.
+- If using Resend, set your own API credential in Supabase Vault under the name `humansdb_publish_resend` (not in the repository). The functions do not send mail without explicit configuration.
+- Schedule `cv_mail.deliver()`, `cv_mail.deliver_deletions()`, `cv_mail.deliver_signups()` and/or `cv_private.check_services()` using pg_cron only for features you enable. Use the database owner to schedule the jobs. Review retention and delivery policies before enabling them; do not enable mail without scheduling its cleanup jobs.
+
+## Privacy and API behavior
+
+Private publishing exposes a limited header (name, role, photo, location, time zone and update date) to anyone with access to the header API; private mode is not complete anonymity. Full public snapshots are visible and may be cached by third parties. Approved hiring teams can read private CVs only after explicit sharing consent. Never use real profiles for tests.
+
+Public search: `GET /api/search`. Public CVs have HTML, Markdown and JSON endpoints. The stateless read-only MCP endpoint is `/mcp` (Streamable HTTP); private team access requires an approved credential. See `llms.txt` and `/MCP` for details. Docs rendered by the build use your configured origin.
+
+Review and adapt the privacy and terms templates for your own service before making it accessible. Do not assume these templates satisfy local legal obligations.
+
+## Development and tests
+
+```sh
+npm test
+```
+
+Tests use fake configuration and mocked network requests. The MCP test binds a local loopback port. For database tests, install separate test dependencies and run the isolated database suites:
+
+```sh
+npm ci --prefix supabase/tests --ignore-scripts
+node supabase/tests/private.mjs
+node supabase/tests/publish.mjs
+```
+
+Additional SQL tests under `supabase/tests` require an isolated Supabase development database with migrations applied. Never run them on production. Test the full schema, account deletion, admin authorization, privacy transitions, team sharing/revocation, and outgoing mail disabled by default before release.
 
 ## License
 
-GNU Affero General Public License v3.0 (AGPL-3.0-only). See LICENSE. User data and credentials are not part of the distributed code.
+GNU Affero General Public License v3.0 (AGPL-3.0-only). See LICENSE. The license applies to project source, not user profile data or credentials.

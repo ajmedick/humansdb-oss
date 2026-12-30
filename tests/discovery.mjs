@@ -1,0 +1,51 @@
+import assert from 'node:assert/strict'
+import {metadata,readable} from '../lib/discovery.mjs'
+import page from '../api/page.mjs'
+import sitemap from '../api/sitemap.mjs'
+const data={person:'Owen <Test>',role:'Designer',bio:'</script><script>alert(1)</script>',skills:'Design, UX',contact:'secret@example.test',jobs:[{company:'Example'}]}
+const html=metadata('owen',{data})
+assert(!html.includes(data.bio))
+assert(html.includes('Owen &lt;Test&gt;'))
+assert(html.includes('https://instance.example/owen.json'))
+assert.equal(JSON.parse(html.match(/ld\+json">(.+?)<\/script>/)[1]).mainEntity.jobTitle,'Designer')
+assert(readable(data).includes('Example'))
+const limited=metadata('owen',{data,limited:true})
+assert(limited.includes('noindex'))
+assert(!/Designer|ld\+json|Owen|secret@/.test(limited))
+global.fetch=async path=>({ok:true,json:async()=>path.includes('select=handle')?path.includes('gt.')?[]:[{handle:'owen'}]:path.includes('handle=eq.owen')?[{profile:data}]:[]})
+const response={setHeader(){},status(code){this.code=code;return this},end(text){this.body=text}}
+await page({query:{handle:'owen'}},response)
+assert.equal(response.code,200)
+assert(response.body.includes('id="readable"'))
+assert(!response.body.includes(data.bio))
+await page({query:{handle:'missing'}},response)
+assert.equal(response.code,404)
+await sitemap({},response)
+assert(response.body.includes('<loc>https://instance.example/owen</loc>'))
+console.log('Discovery checks passed')
+import share from '../api/share.mjs'
+global.fetch=async path=>({ok:true,json:async()=>path.includes('cv_headers')?[{person:'Private Example',role:'Designer'}]:[]})
+await page({query:{handle:'hidden'}},response)
+assert.equal(response.code,200)
+assert(response.body.includes('noindex'))
+assert(!response.body.includes('ProfilePage'))
+assert(!response.body.split('<header>')[0].includes('Private Example'))
+await sitemap({},response)
+assert.deepEqual(response.body.match(/<loc>.*?<\/loc>/g),['<loc>https://instance.example/</loc>','<loc>https://instance.example/MCP</loc>','<loc>https://instance.example/world</loc>','<loc>https://instance.example/humans</loc>','<loc>https://instance.example/support</loc>','<loc>https://instance.example/privacy</loc>','<loc>https://instance.example/terms</loc>'])
+await share({query:{username:'hidden'}},response)
+const privateCard=response.body
+assert.equal(privateCard.readUInt32BE(16),1200)
+assert.equal(privateCard.readUInt32BE(20),630)
+global.fetch=async path=>({ok:true,json:async()=>path.includes('cv_headers')?[{person:'Another Name'}]:[]})
+await share({query:{username:'another'}},response)
+assert.deepEqual(response.body,privateCard)
+console.log('Private card and sitemap checks passed')
+const newCV=metadata('new-cv',{data:{person:'New User',role:'Designer',location:'Paris',country:'FR'}})
+assert(newCV.includes('name="description" content="Designer · Paris, FR"'))
+assert(newCV.includes('name="robots" content="index,follow,max-image-preview:large"'))
+assert(newCV.includes('rel="canonical" href="https://instance.example/new-cv"'))
+assert(newCV.includes('property="og:image"'))
+assert(newCV.includes('"@type":"ProfilePage"'))
+const longCV=metadata('long',{data:{person:'Test',bio:'Build accessible websites. '.repeat(12)}})
+const snippet=longCV.match(/name="description" content="([^"]+)"/)[1]
+assert(snippet.endsWith('…')&&snippet.length<=160&&snippet.length>130)

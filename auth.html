@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Sign in · humansDB</title><link href="cv.css" rel="stylesheet">
+<main><header><strong>humansDB</strong></header><article><section>
+<h2>Confirm your email</h2><p role="status">Checking your sign-in link…</p><br><a class="cta" href="editor.html">Return to editor</a>
+</section></article></main>
+<script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script><script src="config.js"></script><script src="client.js"></script>
+<script>
+(async()=>{
+ const code=new URLSearchParams(location.search).get('code')
+ history.replaceState(null,'','auth.html')
+ const status=document.querySelector('p')
+ try{
+  if(!code)throw Error()
+  const {error}=await dbClient.auth.exchangeCodeForSession(code)
+  if(error)throw error
+  if(localStorage.getItem('pending-draft')===null){
+   location.replace('signin.html');return
+  }
+  const pending=localStorage.getItem('pending-draft')
+  if(pending==='team:access'){
+   localStorage.removeItem('pending-draft')
+   location.replace('/MCP#teams');return
+  }
+  if(pending==='admin:overview'){
+   localStorage.removeItem('pending-draft')
+   location.replace('/admin');return
+  }
+  if(pending.startsWith('publish:')){
+   const handle=pending.slice(8)
+   localStorage.removeItem('pending-draft')
+   if(!localStorage.getItem('draft/'+handle)){
+    status.textContent='Email verified. Your draft is missing here. Return to the browser where you started your CV.'
+    return
+   }
+   location.replace('editor.html?resume=publish&username='+encodeURIComponent(handle))
+   return
+  }
+  status.textContent='Signed in. Return to your editor to save your private draft.'
+  const username=localStorage.getItem('pending-draft')||''
+  document.querySelector('a').href='editor.html?username='+encodeURIComponent(username)
+  localStorage.removeItem('pending-draft')
+ }catch{status.textContent='This link could not be verified. Request a new link and open it in the same browser.'}
+})()
+</script></html>

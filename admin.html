@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48 64x64">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" sizes="any">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<title>Admin · humansDB</title>
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{width:min(1040px,92%);margin:0 auto 60px;background:#f7f7f7;color:#38383d;font:15px/1.5 "Helvetica Neue",Arial,sans-serif}
+header,.line,nav{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+header{padding:20px 0;border-bottom:1px solid #ddd}
+a,button{color:inherit;text-underline-offset:3px;font:inherit;cursor:pointer}
+button,.cta{background:white;border:1px solid #ddd;border-radius:7px;padding:8px 13px;text-decoration:none;font-size:14px}
+button:hover,.cta:hover{background:#eee}
+.brand{font:bold 23px Menlo,monospace;letter-spacing:-1.5px;text-decoration:none;margin-right:auto}
+h1{font-size:clamp(34px,5vw,48px);letter-spacing:-.055em;line-height:1.1;margin:0 auto 0 0}
+h2,small,time,.num,nav{font:12px/1.5 Menlo,monospace;color:#626269}
+h2{margin:0 0 15px;text-transform:uppercase;letter-spacing:1px}
+.line{margin:34px 0 24px}
+section,.stats{background:white;border:1px solid #dedee1;border-radius:12px;padding:23px;min-width:0}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+strong{display:block;font-size:38px;letter-spacing:-.05em}
+.grid{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;margin-top:16px;align-items:start}
+section+section{margin-top:16px}
+#chart{display:flex;align-items:end;gap:6px;height:126px}
+.bar{flex:1;text-align:center;font:11px Menlo,monospace;color:#626269}
+.bar i{display:block;background:#4c4c53;border-radius:3px;margin:6px auto;width:84%;min-height:2px}
+.bar:last-child i{background:#b54c36}
+.row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-top:1px solid #eee;padding:11px 0;font-size:14px;overflow-wrap:anywhere}
+.row>*:last-child{text-align:right}
+.row small,time{display:block;font-size:11px}
+.ok{color:#287155}.bad{color:#a43322}
+nav{margin-top:16px;gap:16px}
+p{margin:10px 0}
+#gate{max-width:490px;margin:10vh auto}
+#gate p{margin:0 0 22px}
+#gate .cta{display:inline-block;background:#38383d;color:white}
+@media(max-width:760px){.grid{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.right{grid-row:1}section,.stats{padding:16px}.bar{font-size:10px}#chart{gap:2px}.line{margin:20px 0}h1{width:100%}}
+.team{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;border-top:1px solid #eee;padding:12px 0;overflow-wrap:anywhere}
+.team small{display:block}.team button+button{margin-left:6px}
+</style>
+</head>
+<body>
+<header><a class="brand" href="/">humansDB</a><small>// ADMIN</small><button hidden id="logout">Sign out</button></header>
+<section id="gate"><h2>Owner access</h2><p id="message" role="status">Checking your account…</p>
+<a hidden class="cta" id="login" href="/signin.html?next=admin">Sign in with email →</a>
+<button hidden id="retry">Try again</button>
+<noscript>Enable JavaScript to sign in.</noscript></section>
+<main hidden>
+<div class="line"><h1>Overview</h1><small id="updated"></small><button id="refresh">Refresh</button></div>
+<div class="stats" id="stats"></div>
+<div class="grid">
+<div>
+<section><h2>// Hiring teams</h2><div id="teams"></div><small>Verify the organization and email before approval. <a href="/MCP#teams">Request page ↗</a></small></section>
+<section><h2>// Signups · 14 days</h2><div id="chart"></div><small id="range"></small></section>
+<section><h2>// Latest accounts</h2><div id="recent"></div><small>Up to 25 accounts · Pacific time · Deleted accounts excluded</small></section>
+</div>
+<div class="right">
+<section><h2>// Service checks</h2><div id="checks"></div><small>Every 15 minutes · Pacific time</small></section>
+<section><h2>// Email</h2><div id="mail"></div><small>Confirmation queues checked every minute. <a href="https://resend.com/emails">View deliveries ↗</a></small></section>
+<section><h2>// Issues</h2><div id="issues"></div><small>Last 20 failed checks and scheduled jobs in 7 days, plus current email delays.</small></section>
+<section><h2>// Detailed logs</h2>
+<nav>Use your own hosting, database and email-provider dashboards to review logs.</nav></section>
+</div>
+</div>
+</main>
+<script src="node_modules/@supabase/supabase-js/dist/umd/supabase.js"></script>
+<script src="/config.js"></script><script src="/client.js"></script><script src="/admin.js"></script>
+<script>
+setTimeout(()=>{
+ if(!document.getElementById('gate').hidden && document.getElementById('message').textContent==='Checking your account…'){
+  document.getElementById('message').textContent='Couldn’t load the dashboard.'
+  const retry=document.getElementById('retry')
+  retry.hidden=false
+  retry.onclick=()=>location.reload()
+ }
+},15000)
+</script>
+</body></html>
