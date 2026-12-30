@@ -52,7 +52,7 @@ try{
   await team.close()
  }
  const {tools}=await client.listTools()
- assert.deepEqual(tools.map(t=>t.name).sort(),['get_cv','get_opportunities','search_humans'])
+ assert.deepEqual(tools.map(t=>t.name).sort(),['get_cv','get_github_evidence','get_opportunities','search_humans'])
  assert(tools.every(t=>t.annotations.readOnlyHint))
  console.log('Connected',client.getServerVersion(),tools.map(t=>t.name))
  const search=await call('search_humans',live?{limit:1}:{skills:['C++','SEO'],limit:1})

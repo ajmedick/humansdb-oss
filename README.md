@@ -57,6 +57,12 @@ Public search: `GET /api/search`. Public CVs have HTML, Markdown and JSON endpoi
 
 Review and adapt the privacy and terms templates for your own service before making it accessible. Do not assume these templates satisfy local legal obligations.
 
+## GitHub proof of work
+
+The read-only MCP tool `get_github_evidence` takes a public CV handle. Call it on relevant results rather than fetching external data for every search match. It reads only the GitHub profile or repository URL explicitly published on that CV; no private or unpublished CV, contact information, credentials or other CV fields are sent to GitHub. Linked repositories return project metadata only. Linked individual accounts return available public repository counts, up to ten non-fork repositories sampled from the twenty most recently pushed owned repositories, their primary language labels, and indexed public default-branch authored commit and merged PR counts over the last 365 days (UTC date). Source URLs and retrieval time are included. GitHub API limits or incomplete results can leave counts null; partial and unavailable results are labelled. Ownership and authorship are not verified, and these metrics are not a skill assessment or ranking. The short-lived bounded cache holds only public GitHub metadata.
+
+Run `node --import ./tests/setup.mjs tests/github-evidence.mjs` for the mocked in-memory MCP integration tests.
+
 ## Location privacy
 
 The CV editor offers optional city and region suggestions using a static catalog derived from [GeoNames](https://www.geonames.org/) via all-the-cities ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). Filtering happens locally; there are no external geocoding requests and selecting a suggestion is never required. The world map uses approximate city, named region (currently Canada, US, Australia, UK and France) or country markers. An unrecognized location falls back to the selected country; profiles with no country are not mapped. Broad markers never infer an individual city. Clicking a marker filters the public directory to the profiles assigned to that marker.

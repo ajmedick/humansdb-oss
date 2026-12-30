@@ -10,6 +10,7 @@ Connect a remote MCP client to https://instance.example/mcp using Streamable HTT
 
 - search_humans accepts the search filters below. Pass skills as an array of strings and limit as an integer. Pass next_after back as after with the same filters for the next page.
 - get_cv accepts a handle and returns public Markdown and the canonical URL.
+- get_github_evidence accepts a public CV handle. It retrieves optional GitHub public repository metadata, sampled primary languages and indexed public commit and merged pull request counts. Use after search for relevant CVs; never interpret missing activity as low ability or use counts as a hiring score. Linked account ownership is not verified. A repository-only link returns project metadata, not person-level metrics. Null counts mean unavailable or incomplete. Cite the source URLs.
 - get_opportunities accepts a handle and returns wants, job_type and work_setting. Null means unspecified.
 
 ## Find people
