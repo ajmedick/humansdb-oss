@@ -62,6 +62,19 @@ footer{font-size:11px}main{padding:55px 0}
 .footer-links a{font:inherit}
 footer{flex-wrap:wrap}
 @media(max-width:560px){.footer-links{gap:10px;justify-content:flex-start;margin-left:0}}
+
+.benefits{margin:58px auto 0;max-width:800px;text-align:center}
+.benefits h2{font-size:27px;line-height:1.2;letter-spacing:-.8px;margin:0 0 9px;font-weight:600}
+.benefits .benefits-intro{font-size:16px;line-height:1.5;max-width:590px;margin:0 auto 24px;letter-spacing:0}
+.benefits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;text-align:left}
+.benefits-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;background:#fff;border:1px solid #dedede;border-radius:10px;padding:23px 26px}
+.benefits-card h3{font-size:18px;font-weight:600;letter-spacing:-.4px;margin:0 0 10px}
+.benefits-card ul{padding-left:17px;margin:0 0 16px;color:#59595e;font-size:15px;line-height:1.55}
+.benefits-card li+li{margin-top:7px}
+.benefits-card li::marker{color:#929296}
+.benefits-card a{margin-top:auto;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
+.benefits-card a:focus-visible{outline:2px solid #38383d;outline-offset:4px}
+@media(max-width:640px){.benefits{margin-top:44px}.benefits-grid{grid-template-columns:1fr}.benefits-card{padding:20px}.benefits h2{font-size:24px}.benefits .benefits-intro{font-size:15px}}
 </style>
 <header><strong>humansDB</strong></header>
 <div id="deleted" role="status" hidden style="padding:16px 0;border-bottom:1px solid #dedede">Your account has been deleted.</div>
@@ -78,6 +91,32 @@ if(sessionStorage.getItem('humansdb-account-deleted')==='yes'){
 <a class="start" href="editor.html">Start my CV →</a>
 <div class="hint">Build and preview for free. Sign in when you’re ready to publish.</div>
 
+<section class="benefits" aria-labelledby="benefits-title">
+<h2 id="benefits-title">Set it and forget it.</h2>
+<p class="benefits-intro">Create your CV once. Update it when your career changes. No feed to maintain or audience to build.</p>
+<div class="benefits-grid">
+<article class="benefits-card">
+<h3>For humans</h3>
+<ul>
+<li>A lasting home for your CV, with a shareable web address.</li>
+<li>Search-friendly pages built to be indexed.</li>
+<li>Agent-ready CVs that AI hiring tools can read.</li>
+<li>Get discovered for your skills, experience and the work you want next.</li>
+</ul>
+<a href="editor.html">Start my CV →</a>
+</article>
+<article class="benefits-card">
+<h3>For recruiters &amp; hiring teams</h3>
+<ul>
+<li>Connect ChatGPT, Claude, Grok or a compatible AI assistant.</li>
+<li>Describe the candidate you need in natural language.</li>
+<li>Search by skills, experience and work preferences.</li>
+<li>Read public CVs directly in your AI workflow.</li>
+</ul>
+<a href="/MCP">Connect your AI →</a>
+</article>
+</div>
+</section>
 </main>
 <footer><span>No feed. No followers. No posting.</span><span class="footer-links"><a href="/humans">Humans</a><a href="/world">World</a><a href="/MCP" title="MCP setup guide">MCP</a><a href="/support">Support</a><a href="/privacy">Privacy</a><a href="/terms">Terms</a><a href="/signin.html">Sign in</a></span></footer>
 </html>
