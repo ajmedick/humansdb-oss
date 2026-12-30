@@ -44,7 +44,7 @@ export function buildServer(credential){
  for(const cv of [true,false]){
   server.registerTool(cv?'get_cv':'get_opportunities',{
    title:cv?'Read a CV':'Read work preferences',
-   description:cv?'Read a CV as Markdown by handle. For linked GitHub evidence on public CVs, call get_github_evidence.':'Get the work a person says they want next, job type and work setting. Null means unspecified.',
+   description:cv?'Read a CV as Markdown by handle. Public reads include optional linked GitHub evidence. Use get_github_evidence for a focused public evidence lookup.':'Get the work a person says they want next, job type and work setting. Null means unspecified.',
    annotations,inputSchema:z.strictObject({handle:name})
   },async({handle})=>{
    handle=handle.toLowerCase()
@@ -53,7 +53,12 @@ export function buildServer(credential){
     if(!row)return failure('CV unavailable.')
     const d=row.profile,url=origin+'/'+handle
     const identity=row.private?{handle,url,private:true,notice:'Shared only with approved hiring teams. Do not redistribute.'}:{handle,url}
-    return result(cv?{...identity,markdown:markdown(handle,d),github_evidence_linked:!row.private&&!!githubTarget(d.github)}:{...identity,wants:clean(d.next)||null,job_type:clean(d.type)||null,work_setting:clean(d.setting)||null})
+    if(!cv)return result({...identity,wants:clean(d.next)||null,job_type:clean(d.type)||null,work_setting:clean(d.setting)||null})
+    const target=!row.private?githubTarget(d.github):null
+    // Public CV reads may include optional evidence for legacy clients with cached tool lists.
+    // Team reads never trigger an external lookup; use the public-only evidence tool explicitly.
+    const evidence=target&&!credential?await githubEvidence(target):undefined
+    return result({...identity,markdown:markdown(handle,d),github_evidence_linked:!!target,...(evidence?{github_evidence:evidence}:{})})
    }catch{return failure('Profile service temporarily unavailable.')}
   })
  }

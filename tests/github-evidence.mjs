@@ -42,7 +42,7 @@ await withClient(undefined,async client=>{
   if(handle==='empty'||handle==='unsafe')assert.equal(r.structuredContent.status,'no_link');else assert(r.isError)
   assert.equal(requested.length,n)
  }
- const cv=await client.callTool({name:'get_cv',arguments:{handle:'demo'}});assert.equal(cv.structuredContent.github_evidence_linked,true);assert.equal(requested.length,0)
+ const cv=await client.callTool({name:'get_cv',arguments:{handle:'demo'}});assert.equal(cv.structuredContent.github_evidence_linked,true);assert.equal(cv.structuredContent.github_evidence.public_default_branch_authored_commits.count,42);assert.equal(requested.length,4)
  const d=(await evidence(client,'demo')).structuredContent
  assert.equal(d.status,'available');assert.equal(d.ownership_verified,false);assert.equal(d.public_repository_count,14);assert.equal(d.public_default_branch_authored_commits.count,42);assert.equal(d.public_merged_pull_requests.count,4);assert.deepEqual(d.observed_primary_languages,['Python']);assert.equal(d.recent_owned_nonfork_repositories.length,1);assert.equal(requested.length,4)
  assert(!JSON.stringify(d).includes('private-fixture'));assert(d.notice.includes('not verified'))
