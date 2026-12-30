@@ -82,3 +82,5 @@ The directory and /api/search accept timezone and comma-separated languages alon
 Directory location suggestions load from the static places catalog. Select a city or use a region or country with within=1 to include mapped cities inside it. Without within=1, globe pin links retain exact matching.
 
 MCP search_humans accepts location names such as Nevada and Ontario. Named regions include cities mapped inside them using the directory catalog. Use country to disambiguate, for example {"location":"Ontario","country":"CA"}. Unrecognized unqualified location text retains substring matching.
+
+MCP role searches include past titles. Developer, software engineer and programmer searches can also match declared technical skills, software work described in experience or coding languages in recently pushed non-fork, non-archived public repositories linked from public CVs. The role_match field explains the match. Repository activity cannot establish authorship or proficiency. Private shared profiles use CV evidence only.

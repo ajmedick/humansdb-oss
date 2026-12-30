@@ -20,10 +20,11 @@ export default async function handler(req,res){
   const items=repo?[await api('repos/'+owner+'/'+repo)]:(await api('users/'+owner+'/repos?sort=pushed&per_page=100')).filter(r=>!r.fork)
   const best=[...items].sort((a,b)=>b.stargazers_count-a.stargazers_count)[0]
   if(!best)return res.json({})
+  const recent_languages=[...new Set(items.filter(r=>!r.fork&&!r.archived&&r.language&&Date.parse(r.pushed_at)>=Date.now()-365*86400000).slice(0,10).map(r=>r.language))]
   const languages={}
   for(const map of await Promise.all(items.filter(r=>r.language).slice(0,10).map(r=>api('repos/'+r.full_name+'/languages').catch(()=>({}))))){
    for(const [k,v] of Object.entries(map))languages[k]=(languages[k]||0)+v
   }
-  res.json({repo:best.full_name,description:best.description,stars:best.stargazers_count,languages})
+  res.json({repo:best.full_name,description:best.description,stars:best.stargazers_count,languages,recent_languages})
  }catch{res.status(503).json(null)}
 }

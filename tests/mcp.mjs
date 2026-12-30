@@ -12,8 +12,8 @@ if(!live){
  global.fetch=async(input,opts)=>{
   const url=new URL(input.url||input)
   if(url.hostname==='127.0.0.1')return real(input,opts)
-  if(url.pathname==='/api/github')return Response.json({languages:{JavaScript:10,Python:5}})
-  if(url.searchParams.get('select')==='github:profile->>github')return Response.json([{github:'https://github.com/demo'}])
+  if(url.pathname==='/api/github')return Response.json({languages:{JavaScript:10,Python:5,'C++':1},recent_languages:['Python']})
+  if(url.searchParams.get('select')==='jobs:profile->jobs,github:profile->>github')return Response.json([{github:'https://github.com/demo'}])
   assert(url.hostname.endsWith('.supabase.co'))
   if(url.pathname.endsWith('/rpc/team_read')){
    const {credential,target}=JSON.parse(opts.body)
@@ -26,11 +26,11 @@ if(!live){
    const f=JSON.parse(url.searchParams.get('filters'))
    if(f.country==='US'){
     assert(!f.location)
-    assert.equal(f.role,'developer')
+    assert.equal(f.role,undefined)
     return Response.json(['Las Vegas','Las Vegas, NM','Nevada',''].map((location,i)=>({handle:'test'+i,country:'US',location,role:'Developer'})))
    }
    if(f.skills)assert.deepEqual(f.skills,['C++','SEO'])
-   return Response.json([{handle:'demo',skills:['C++','SEO'],time_zone:'America/Los_Angeles'},{handle:'example',skills:['C++','SEO'],time_zone:'America/Toronto'}])
+   return Response.json([{handle:'demo',role:'Builder',skills:['SEO','Marketing'],time_zone:'America/Los_Angeles'},{handle:'example',skills:['C++','SEO'],time_zone:'America/Toronto'}])
   }
   assert(url.pathname.endsWith('/cv_profiles'))
   return Response.json(url.searchParams.get('handle')==='eq.demo'?[{profile:{person:'Demo',photo:'not-for-agents',setting:'Hybrid'}}]:[])
@@ -65,6 +65,9 @@ try{
   }
  }
  if(!live){
+  const dev=await call('search_humans',{role:'developer'})
+  assert.equal(dev.structuredContent.results[0].role_match.source,'github')
+  assert.equal(dev.structuredContent.results[1].role_match.source,'declared_skills')
   for(const timezone of ['ET','EST','EDT','Eastern Time','America/Toronto']){
    const found=await call('search_humans',{timezone})
    assert.deepEqual(found.structuredContent.results.map(r=>r.handle),['example'])
@@ -72,7 +75,7 @@ try{
   for(const timezone of ['PST','PDT','Pacific Time']){
    const found=await call('search_humans',{timezone,languages:['javascript','Python']})
    assert.deepEqual(found.structuredContent.results.map(r=>r.handle),['demo'])
-   assert.deepEqual(found.structuredContent.results[0].github_languages,['JavaScript','Python'])
+   assert.deepEqual(found.structuredContent.results[0].github_languages,['JavaScript','Python','C++'])
   }
   assert.equal((await call('search_humans',{skills:['Python','Rust']})).structuredContent.count,0)
  }
@@ -100,3 +103,11 @@ try{
  assert((await call('search_humans',{limit:100})).isError)
  console.log('Search, pagination, CV, preferences and error checks passed')
 }finally{await client.close();http?.close()}
+
+const {roleEvidence}=await import('../lib/role-match.mjs')
+const builder={role:'Builder',skills:['Marketing']}
+assert.equal(roleEvidence('developer',builder,[{title:'Software Engineer'}]).source,'experience_title')
+assert.equal(roleEvidence('developer',builder,[{result:'Built customer APIs'}]).source,'experience_description')
+assert.equal(roleEvidence('developer',{role:'Business Developer'}),undefined)
+assert.equal(roleEvidence('developer',builder,[],['Markdown']),undefined)
+assert.equal(roleEvidence('marketing manager',builder,[{title:'Senior Marketing Manager'}]).source,'experience_title')
